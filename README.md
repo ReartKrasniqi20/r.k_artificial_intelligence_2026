@@ -7,10 +7,10 @@ Each task folder contains the Python code and a `README.md` covering the require
 
 | # | Task | Algorithm | Folder | Status |
 |---|---|---|---|---|
-| 1 | Social Golfers Problem | DFS + Backtracking | `01_social_golfers/` | ⏳ to do |
-| 2 | Sudoku Solver (Easy / Medium / Hard) | BFS + Backtracking | [`02_sudoku/`](02_sudoku/) | ✅ done |
-| 3 | Latin Square | IDDFS + Backtracking | [`03_latin_square/`](03_latin_square/) | ✅ done |
-| 4 | Search Trees (8-Puzzle, Missionaries & Cannibals, Rotating Workforce Scheduling) | Search tree construction | `04_search_trees/` | ⏳ to do |
+| 1 | Social Golfers Problem | DFS + Backtracking | `01_social_golfers/` | To do |
+| 2 | Sudoku Solver (Easy / Medium / Hard) | BFS + Backtracking | [`02_sudoku/`](02_sudoku/) | Done |
+| 3 | Latin Square | IDDFS + Backtracking | [`03_latin_square/`](03_latin_square/) | Done |
+| 4 | Search Trees (8-Puzzle, Missionaries & Cannibals, Rotating Workforce Scheduling) | Search tree construction | `04_search_trees/` | To do |
 
 ## Requirements
 Python 3.8+. Standard library only, nothing to install.
