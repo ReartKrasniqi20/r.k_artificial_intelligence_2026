@@ -22,3 +22,11 @@ python3 02_sudoku/sudoku.py --algo both      # BFS vs DFS backtracking
 python3 03_latin_square/latin_square.py 5    # IDDFS
 python3 03_latin_square/latin_square.py 5 --algo both
 ```
+
+## Web UI
+```bash
+python3 ui/server.py                         # opens http://localhost:8000
+```
+Sudoku tab: pick easy/medium/hard or type your own puzzle, solve with BFS, DFS or both.
+Latin Square tab: choose n, solve with IDDFS, DFS or both (shows every IDDFS depth iteration).
+Each run shows the landscape, nodes expanded/generated, time and the objective f.
