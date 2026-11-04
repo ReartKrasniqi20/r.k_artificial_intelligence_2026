@@ -197,6 +197,105 @@
   kbd { font: 12px "IBM Plex Mono", monospace; padding: 0 5px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--soft); }
   .tip { position: fixed; z-index: 50; pointer-events: none; padding: 5px 8px; border-radius: 4px; font-size: 12.5px;
          background: var(--ink); color: var(--panel); opacity: 0; white-space: nowrap; }
+  .inner.wide { width: 100%; }
+  .numin { width: 70px; height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px;
+           background: var(--panel); color: var(--ink); font: 500 15px "IBM Plex Sans", sans-serif; }
+  .numin:focus { outline: 2px solid var(--bfs); outline-offset: -1px; border-color: transparent; }
+  .chips.small button { width: 32px; }
+
+  /* social golfers */
+  .sched { display: grid; gap: 10px; }
+  .week { display: grid; grid-template-columns: 62px repeat(var(--g, 3), minmax(0, 1fr)); gap: 8px; align-items: center; }
+  .wk { font-size: 13px; color: var(--muted); align-self: start; padding-top: 10px; }
+  .week + .week { padding-top: 10px; border-top: 1px solid var(--line); }
+  .groups { display: contents; }
+  .grp { display: grid; grid-template-columns: repeat(var(--s, 3), minmax(0, 1fr)); justify-items: center; gap: 5px; padding: 6px;
+         border: 1px solid var(--line); border-radius: 8px; background: var(--soft); container-type: inline-size; }
+  .gchip { width: 100%; max-width: 64px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-weight: 500;
+           font-size: min(20px, calc(42cqi / var(--s, 3))); color: #1a1a1a; transition: opacity .12s; cursor: default; }
+  .gchip.empty { background: transparent; border: 1px dashed var(--line-2); }
+  .sched.hovering .gchip:not(.hl) { opacity: .22; }
+  .gchip.hl { box-shadow: 0 0 0 2px var(--ink); }
+  .pm { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); width: 100%; max-width: 520px; aspect-ratio: 1; }
+  .pm div { background: var(--panel); }
+  .wk-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .wk-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .wk-legend i { width: 11px; height: 11px; border-radius: 2px; }
+
+  /* search trees: problem stage */
+  .stage { margin-bottom: 4px; container-type: inline-size; }
+  .p8 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, max(300px, calc(100vh - 430px))); aspect-ratio: 1; margin: 0 auto; }
+  .p8 div { display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line-2); border-radius: 8px;
+            font-size: clamp(28px, 5vw, 64px); font-weight: 500; user-select: none; }
+  .p8 .blank { background: transparent; border-style: dashed; }
+  .p8 .movable { cursor: pointer; }
+  .p8 .movable:hover { border-color: var(--ink); background: var(--hover); }
+  .p8 .home { color: var(--ok); }
+  .river { display: grid; grid-template-columns: 1fr 1.2fr 1fr; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .bank { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; background: var(--soft); padding: 10px; }
+  .bank .lbl { font-size: 13px; color: var(--muted); }
+  .bank .ppl { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 42px; }
+  .water { position: relative; background: color-mix(in srgb, var(--bfs) 13%, var(--panel)); }
+  .boat { position: absolute; top: 50%; left: 12px; width: 40%; height: 34px; margin-top: -17px; border-radius: 0 0 20px 20px;
+          background: var(--ink); transition: left .35s ease; }
+  .boat.R { left: calc(60% - 12px); }
+  .person { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 600; }
+  .person.m { background: var(--ink); color: var(--panel); }
+  .person.c { border: 2px solid var(--dfs); color: var(--dfs); background: var(--panel); }
+  .rws { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+  .rws th { font-size: 12px; color: var(--muted); font-weight: 500; text-align: center; padding: 0 0 2px; border: 0; }
+  .rws th.rh { text-align: left; width: 64px; }
+  .rws { border-spacing: 5px; }
+  .rws th { font-size: 13px; }
+  .rws td { height: min(64px, calc(100cqi / 9)); text-align: center; border-radius: 6px; font-weight: 500; font-size: clamp(14px, 1.6vw, 22px); padding: 0; border: 0; }
+  .sD { background: #f5d98a; color: #1a1a1a; }
+  .sA { background: #a9c8ef; color: #1a1a1a; }
+  .sN { background: #4f5499; color: #fff; }
+  .sOff { background: var(--soft); color: var(--muted); }
+  .sNone { box-shadow: inset 0 0 0 1px var(--line-2); }
+  .rws td.last { box-shadow: inset 0 0 0 2px var(--ink); }
+  .shift-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .shift-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .player { display: flex; align-items: center; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+  .player[hidden] { display: none; }
+  .player .btn { height: 32px; padding: 0 10px; }
+  .player input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+  .player .step { font: 13px "IBM Plex Mono", monospace; color: var(--muted); width: 100%; }
+
+  /* search trees: drawn tree + outline */
+  .tree-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 10px; }
+  .tree-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); max-height: 460px; }
+  .tree-wrap svg { display: block; margin: 0 auto; }
+  .te { stroke: var(--line-2); stroke-width: 1.2; }
+  .te.path { stroke: var(--pc); stroke-width: 2.6; }
+  .tn circle { fill: var(--panel); stroke: var(--ink-2); stroke-width: 1.2; }
+  .tn text { font: 500 10px "IBM Plex Mono", monospace; fill: var(--ink); text-anchor: middle; pointer-events: none; }
+  .tn.frontier circle { stroke: var(--line-2); stroke-dasharray: 3 2; }
+  .tn.repeated circle { fill: var(--soft); stroke: var(--line-2); }
+  .tn.repeated text { fill: var(--muted); }
+  .tn.cutoff circle { fill: var(--warn-bg); stroke: var(--warn-ink); }
+  .tn.path circle { stroke: var(--pc); stroke-width: 2.6; }
+  .tn.goal circle { fill: var(--ok); stroke: var(--ok); }
+  .tn.goal text { fill: #fff; }
+  .tn text.more { fill: var(--muted); font-size: 9px; }
+  .tn:hover circle { stroke: var(--ink); stroke-width: 2; }
+  .t-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .t-legend svg { vertical-align: -3px; margin-right: 5px; }
+  .outline { font: 13px/1.5 "IBM Plex Mono", monospace; border: 1px solid var(--line); border-radius: 6px; max-height: 380px;
+             overflow: auto; padding: 6px 0; background: var(--panel); margin-top: 12px; }
+  .orow { display: flex; gap: 8px; align-items: center; padding: 1px 10px; white-space: nowrap; cursor: default; }
+  .orow:hover { background: var(--soft); }
+  .orow.has-kids { cursor: pointer; }
+  .otog { width: 12px; color: var(--muted); flex: none; }
+  .oord { color: var(--muted); min-width: 44px; }
+  .oact { color: var(--ink-2); }
+  .oact::before { content: "["; color: var(--muted); } .oact::after { content: "]"; color: var(--muted); }
+  .orow.path .ostate { font-weight: 600; color: var(--pc); }
+  .otag { font: 11px "IBM Plex Sans", sans-serif; padding: 0 6px; border-radius: 3px; background: var(--soft); color: var(--muted); }
+  .otag.ok { background: var(--ok); color: #fff; }
+  .otag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .okids { margin-left: 16px; border-left: 1px solid var(--line); }
+  details.more-info summary { cursor: pointer; color: var(--muted); font-size: 13.5px; margin-top: 12px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -204,14 +303,36 @@
 <header class="bar">
   <div class="brand"><b>Uninformed Search</b><span>Detyra 1 · AI 2026/27</span></div>
   <nav class="tabs" id="tabs">
-    <button class="active" data-tab="sudoku">Sudoku</button>
+    <button class="active" data-tab="golfers">Social Golfers</button>
+    <button data-tab="sudoku">Sudoku</button>
     <button data-tab="latin">Latin Square</button>
+    <button data-tab="trees">Search Trees</button>
   </nav>
   <button class="theme-btn" id="theme" aria-label="Toggle dark mode"></button>
 </header>
 
 <!-- ===================== SUDOKU ===================== -->
-<main class="tab active" id="tab-sudoku">
+<!-- ===================== SOCIAL GOLFERS ===================== -->
+<main class="tab active" id="tab-golfers">
+  <aside class="left"><div class="inner">
+    <div class="controls">
+      <div class="field"><span class="label">Instance</span><div class="dd" id="g-dd"></div></div>
+      <div class="field"><span class="label">Groups g</span><input class="numin" id="g-g" type="number" min="1" max="10" value="8"></div>
+      <div class="field"><span class="label">Group size s</span><input class="numin" id="g-s" type="number" min="1" max="8" value="4"></div>
+      <div class="field"><span class="label">Weeks w</span><input class="numin" id="g-w" type="number" min="1" max="20" value="7"></div>
+    </div>
+    <div class="sched" id="sched"></div>
+    <p class="hint">Week 1 is fixed (symmetry breaking). Hover a golfer to follow them through the weeks.</p>
+    <div class="actions">
+      <button class="btn primary" id="g-solve">Solve</button>
+      <button class="btn" id="g-max" title="Run DFS for 1, 2, 3, … weeks and report the most it can schedule">Find most weeks</button>
+      <span class="timer" id="g-timer"></span>
+    </div>
+  </div></aside>
+  <section class="right" id="g-out"></section>
+</main>
+
+<main class="tab" id="tab-sudoku">
   <aside class="left"><div class="inner">
     <div class="controls">
       <div class="field"><span class="label">Puzzle</span><div class="dd" id="level-dd"></div></div>
@@ -262,6 +383,42 @@
   </div></aside>
   <section class="right" id="l-out"></section>
 </main>
+<!-- ===================== SEARCH TREES ===================== -->
+<main class="tab" id="tab-trees">
+  <aside class="left"><div class="inner">
+    <div class="controls">
+      <div class="field"><span class="label">Problem</span><div class="dd" id="t-dd"></div></div>
+      <div class="field"><span class="label">Algorithm</span>
+        <div class="seg" id="t-algo">
+          <button data-v="bfs" class="active">BFS</button>
+          <button data-v="dfs">DFS</button>
+          <button data-v="iddfs">IDDFS</button>
+          <button data-v="all">All</button>
+        </div>
+      </div>
+      <div class="field"><span class="label">Depth limit</span><input class="numin" id="t-limit" type="number" min="0" max="200" placeholder="none"></div>
+    </div>
+    <div class="controls" id="t-params"></div>
+    <div class="stage" id="t-stage"></div>
+    <div class="player" id="t-player" hidden>
+      <button class="btn" data-p="first" aria-label="First step">«</button>
+      <button class="btn" data-p="prev" aria-label="Previous step">‹</button>
+      <button class="btn" data-p="play" style="width:64px">Play</button>
+      <button class="btn" data-p="next" aria-label="Next step">›</button>
+      <button class="btn" data-p="last" aria-label="Last step">»</button>
+      <input type="range" id="t-range" min="0" max="0" value="0" aria-label="Solution step">
+      <div class="step" id="t-step"></div>
+    </div>
+    <p class="hint" id="t-hint"></p>
+    <div class="actions">
+      <button class="btn primary" id="t-solve">Solve</button>
+      <span class="timer" id="t-timer"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="t-reset">Reset</button>
+    </div>
+  </div></aside>
+  <section class="right" id="t-out"></section>
+</main>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -280,6 +437,13 @@ const ALGO = {
     text: "<b>Depth-first search with backtracking</b> follows one branch as deep as it can; at a dead end it undoes the last assignment and tries the next value. Only the current path is kept in memory." },
   iddfs: { name: "IDDFS", color: "var(--iddfs)",
     text: "<b>Iterative deepening DFS</b> runs depth-limited DFS with limit 0, 1, 2, … until a full square appears at depth n². Complete like BFS with the small memory of DFS, at the cost of re-visiting shallow nodes in every round." },
+  golfers: { name: "DFS backtracking", color: "var(--dfs)",
+    text: "<b>Depth-first search with backtracking</b> fills the schedule slot by slot (week, group, position). A golfer is placed only if he isn't playing yet that week and hasn't met anyone already in the group. When a slot has no legal golfer, the last placement is undone and the next golfer is tried. Symmetry breaking (fixed week 1, sorted groups, sorted weeks) and a forward check keep the tree small." },
+};
+const TREE_ALGO = {
+  bfs: { name: "BFS", color: "var(--bfs)", text: "<b>BFS</b> builds the tree level by level with a FIFO queue and skips states it has already seen. It always returns the shortest solution, but the whole frontier sits in memory." },
+  dfs: { name: "DFS", color: "var(--dfs)", text: "<b>DFS</b> follows one branch to the bottom with a LIFO stack and skips states it has already explored. It needs little memory, but the first solution it reaches can be extremely long." },
+  iddfs: { name: "IDDFS", color: "var(--iddfs)", text: "<b>IDDFS</b> repeats a depth-limited DFS with limit 0, 1, 2, … and never repeats a state on the current path. It returns the shortest solution with DFS-sized memory, but rebuilds the top of the tree in every iteration." },
 };
 
 /* theme */
@@ -298,7 +462,9 @@ $("#theme").onclick = () => {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
+  try { localStorage.setItem("tab", b.dataset.tab); } catch (e) {}
 });
+try { const t = localStorage.getItem("tab"); const b = t && document.querySelector(`#tabs button[data-tab="${t}"]`); if (b) b.click(); } catch (e) {}
 
 /* segmented control */
 function segmented(el, onChange) {
@@ -336,7 +502,7 @@ function dropdown(el, options, onChange) {
   items.forEach((li, i) => { li.onmouseenter = () => setHl(i); li.onclick = () => choose(i); });
   document.addEventListener("click", e => { if (!el.contains(e.target)) close(); });
   render();
-  return { get value() { return value; } };
+  return { get value() { return value; }, set(v) { value = v; render(); } };
 }
 
 /* helpers */
@@ -589,6 +755,505 @@ function renderLatin(data, algo) {
     });
   }
 }
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const statusBlock = (cls, title, sub) => `<div class="block"><h2>Result</h2><p class="status-line ${cls}">${title}</p>${sub ? `<p class="status-sub">${sub}</p>` : ""}</div>`;
+
+/* ======================== SOCIAL GOLFERS ======================== */
+const golferColor = p => `hsl(${(p * 137.508 + 20) % 360} 62% 80%)`;
+const weekColor = (k, w) => `hsl(${(200 + k * 300 / Math.max(w - 1, 1)) % 360} 52% 58%)`;
+const G_PRESETS = [
+  { value: "8-4-7", label: "8-4-7", meta: "the assignment: 32 golfers in groups of 4 · about 0.6 s", short: "32 golfers" },
+  { value: "8-4-6", label: "8-4-6", meta: "32 golfers, 6 weeks · instant", short: "32 golfers" },
+  { value: "3-3-4", label: "3-3-4", meta: "9 golfers · instant", short: "9 golfers" },
+  { value: "4-4-5", label: "4-4-5", meta: "16 golfers · instant", short: "16 golfers" },
+  { value: "5-3-7", label: "5-3-7", meta: "Kirkman's schoolgirl problem · about 40 s", short: "Kirkman" },
+  { value: "4-3-5", label: "4-3-5", meta: "no solution · the search proves it in ~4 s", short: "no solution" },
+  { value: "custom", label: "Custom", meta: "choose g, s and w yourself", short: "" },
+];
+const gIn = { g: $("#g-g"), s: $("#g-s"), w: $("#g-w") };
+const readGSW = () => ({ g: parseInt(gIn.g.value) || 1, s: parseInt(gIn.s.value) || 1, w: parseInt(gIn.w.value) || 1 });
+const gDD = dropdown($("#g-dd"), G_PRESETS, v => {
+  if (v !== "custom") { const [g, s, w] = v.split("-"); gIn.g.value = g; gIn.s.value = s; gIn.w.value = w; }
+  resetGolfers();
+});
+Object.values(gIn).forEach(inp => inp.addEventListener("input", () => {
+  const { g, s, w } = readGSW();
+  gDD.set(G_PRESETS.some(p => p.value === `${g}-${s}-${w}`) ? `${g}-${s}-${w}` : "custom");
+  resetGolfers();
+}));
+
+function golferLimit({ g, s, w }) {
+  if (g < 1 || s < 1 || w < 1) return "g, s and w must all be at least 1.";
+  if (g > 10 || s > 8 || g * s > 64 || w > 20)
+    return `${g * s} golfers in ${g} groups of ${s} for ${w} weeks is more than this page shows. Use at most 10 groups, 8 per group, 64 golfers in total and 20 weeks.`;
+  return null;
+}
+let lastSchedule = null;
+function drawSchedule(schedule) {
+  const gsw = readGSW(), { g, s, w } = gsw, el = $("#sched");
+  lastSchedule = schedule;
+  const msg = golferLimit(gsw);
+  if (msg) { el.innerHTML = `<p class="placeholder">Nothing to draw: change g, s or w (see the message on the right).</p>`; return; }
+  // as many groups per row as fit with readable chips; the rest wrap below
+  const avail = (el.clientWidth || 640) - 70, need = s * 34 + 22;
+  const cols = Math.max(1, Math.min(g, Math.floor(avail / need)));
+  el.style.setProperty("--g", cols); el.style.setProperty("--s", s);
+  let html = "";
+  for (let t = 0; t < w; t++) {
+    html += `<div class="week"><span class="wk" style="grid-row: span ${Math.ceil(g / cols)}">Week ${t + 1}</span><div class="groups">`;
+    for (let k = 0; k < g; k++) {
+      html += `<div class="grp">`;
+      for (let i = 0; i < s; i++) {
+        const p = schedule ? schedule[t][k][i] : (t === 0 ? k * s + i : null);
+        html += p == null ? `<span class="gchip empty"></span>` : `<span class="gchip" data-p="${p}" style="background:${golferColor(p)}">${p}</span>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div></div>`;
+  }
+  el.innerHTML = html;
+}
+$("#sched").addEventListener("mouseover", e => {
+  const chip = e.target.closest(".gchip[data-p]"), el = $("#sched");
+  el.querySelectorAll(".gchip.hl").forEach(c => c.classList.remove("hl"));
+  if (!chip) { el.classList.remove("hovering"); return; }
+  el.classList.add("hovering");
+  el.querySelectorAll(`.gchip[data-p="${chip.dataset.p}"]`).forEach(c => c.classList.add("hl"));
+});
+$("#sched").addEventListener("mouseleave", () => { $("#sched").classList.remove("hovering"); $("#sched").querySelectorAll(".hl").forEach(c => c.classList.remove("hl")); });
+
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => drawSchedule(lastSchedule), 120); });
+
+function resetGolfers() {
+  drawSchedule(null);
+  const gsw = readGSW(), { g, s, w } = gsw, msg = golferLimit(gsw);
+  $("#g-solve").disabled = !!msg;
+  $("#g-out").innerHTML = `<div class="block"><h2>Result</h2>${msg ? `<p class="status-line bad">Instance too large</p><p class="status-sub">${msg}</p>`
+    : `<p class="placeholder">Press Solve to schedule ${g * s} golfers in ${g} groups of ${s} for ${w} weeks.</p>`}</div>
+    <div class="block about"><h2>Problem</h2><p>Every week the golfers play in groups. Find a schedule in which <b>no two golfers play in the same group more than once</b>. The objective f counts repeated meetings; f = 0 means the schedule is valid.</p><p>The assignment asks: <b>32 golfers always play in groups of 4. For how many weeks can they play?</b> Choose g = 8, s = 4 and press <b>Find most weeks</b>.</p></div>` + about(["golfers"]);
+}
+resetGolfers();
+
+$("#g-solve").onclick = async () => {
+  const { g, s, w } = readGSW(), btn = $("#g-solve");
+  setBusy(btn, true); $("#sched").style.opacity = .55;
+  const stop = startTimer($("#g-timer"));
+  try {
+    const data = await post("/api/golfers", { g, s, w });
+    if (data.error) $("#g-out").innerHTML = statusBlock("bad", "Invalid instance", data.error);
+    else renderGolfers(data, g, s, w);
+  } catch (e) { $("#g-out").innerHTML = serverDown; }
+  finally { stop(); $("#sched").style.opacity = ""; setBusy(btn, false); btn.disabled = !!golferLimit(readGSW()); }
+};
+
+$("#g-max").onclick = async () => {
+  const { g, s } = readGSW(), btn = $("#g-max"), solve = $("#g-solve");
+  btn.disabled = solve.disabled = true; btn.innerHTML = `<span class="spinner"></span>Trying 1, 2, 3, … weeks`;
+  $("#sched").style.opacity = .55;
+  const stop = startTimer($("#g-timer"));
+  try {
+    const data = await post("/api/golfers", { g, s, mode: "max" });
+    if (data.error) { $("#g-out").innerHTML = statusBlock("bad", "Invalid instance", esc(data.error)); return; }
+    const m = data.max;
+    if (m.best) { gIn.w.value = m.best; const v = `${g}-${s}-${m.best}`; gDD.set(G_PRESETS.some(p => p.value === v) ? v : "custom"); }
+    renderGolfers(data, g, s, m.best || 1);
+  } catch (e) { $("#g-out").innerHTML = serverDown; }
+  finally { stop(); $("#sched").style.opacity = ""; btn.textContent = "Find most weeks"; btn.disabled = false; solve.disabled = !!golferLimit(readGSW()); }
+};
+
+function renderGolfers(data, g, s, w) {
+  const L = data.landscape, m = data.max, r = data.result || m, n = g * s;
+  let html;
+  if (m && (m.timeout || m.error)) {
+    html = statusBlock("bad", "Not finished", m.timeout ? `Stopped after ${m.limit} s.` : esc(m.error));
+  } else if (m) {
+    drawSchedule(m.schedule);
+    const last = m.tries.at(-1), ub = L.upper_bound;
+    const why = last.status === "time limit" ? `${last.w} weeks: no schedule found within 20 s of search.`
+      : last.status === "no solution" ? `${last.w} weeks: DFS searched the whole tree, so ${last.w} weeks is impossible.` : "";
+    html = statusBlock(m.best ? "ok" : "bad", `${n} golfers can play for ${m.best} week${m.best === 1 ? "" : "s"}`,
+      `Most weeks DFS scheduled · ${why} The upper bound is ${ub ?? "∞"} weeks${g === 8 && s === 4 ? " (10 weeks is the known optimum, first found in 2004 by a mathematical construction, not by plain search)" : ""}.`);
+    html += `<div class="block"><h2>Attempts</h2><div class="table-scroll"><table>
+      <tr><th>Weeks</th><th>Result</th><th class="n">Time</th><th class="n">Nodes generated</th><th class="n">Backtracks</th></tr>` +
+      m.tries.map(t => `<tr><td>${t.w}</td><td class="${t.status === "solved" ? "" : "err"}">${t.status}</td><td class="n">${ms(t.time)}</td><td class="n">${fmt(t.nodes)}</td><td class="n">${fmt(t.backtracks)}</td></tr>`).join("") +
+      `</table></div></div>`;
+  } else if (data.impossible) {
+    html = statusBlock("bad", "No solution", `Each week a golfer meets ${s - 1} new players and there are only ${n - 1} others, so at most ${L.upper_bound} weeks are possible. No search needed.`);
+  } else if (r.timeout) {
+    html = statusBlock("bad", "Not finished", `The search was stopped after ${r.limit} s.`);
+  } else if (r.error) {
+    html = statusBlock("bad", "Error", esc(r.error));
+  } else if (r.schedule) {
+    drawSchedule(r.schedule);
+    html = statusBlock("ok", "Schedule found", `${n} golfers, ${w} weeks · objective f = ${r.objective} (nobody plays with the same golfer twice)`);
+  } else {
+    html = statusBlock("bad", "No solution", "DFS explored the whole (symmetry-reduced) search tree without finding a schedule, which proves none exists.");
+  }
+  if (!m && r && !r.timeout && !r.error) {
+    html += `<div class="block"><h2>Search statistics</h2><div class="table-scroll"><table>
+      <tr><th>Algorithm</th><th class="n">Time</th><th class="n">Nodes generated</th><th class="n">Backtracks</th><th class="n">Tree depth</th></tr>
+      <tr><td>${swatch("golfers")}DFS backtracking</td><td class="n">${ms(r.time)}</td><td class="n">${fmt(r.nodes)}</td><td class="n">${fmt(r.backtracks)}</td><td class="n">${(w - 1) * n}</td></tr>
+      </table></div></div>`;
+  }
+  if (r && r.schedule) {
+    const met = Array.from({ length: n }, () => Array(n).fill(-1));
+    r.schedule.forEach((week, t) => week.forEach(grp => grp.forEach(a => grp.forEach(b => { if (a !== b) met[a][b] = t; }))));
+    html += `<div class="block"><h2>Who played with whom</h2><div class="pm" id="pm" style="grid-template-columns:repeat(${n},1fr)">` +
+      met.map((row, a) => row.map((t, b) => `<div data-a="${a}" data-b="${b}"${t >= 0 ? ` style="background:${weekColor(t, w)}"` : ""}></div>`).join("")).join("") +
+      `</div><div class="wk-legend">` + Array.from({ length: w }, (_, t) => `<span><i style="background:${weekColor(t, w)}"></i>week ${t + 1}</span>`).join("") +
+      `</div><p class="note">Each coloured cell is a pair of golfers, coloured by the week they met. Every pair is coloured at most once, so nobody meets twice.</p></div>`;
+  }
+  const rows = [
+    { label: "Ways to split the golfers in one week, P", text: sci(Math.log10(L.per_week)), v: Math.log10(L.per_week), color: "var(--line-2)" },
+    { label: `All schedules, P<sup>${w}</sup>`, text: sci(L.all_log10), v: L.all_log10, color: "var(--muted)" },
+    { label: `With week 1 fixed, P<sup>${w - 1}</sup>`, text: sci(L.fixed_log10), v: L.fixed_log10, color: "var(--ink-2)" },
+  ];
+  if (r && !r.timeout && !r.error) rows.push({ label: "Nodes DFS generated", text: fmt(r.nodes), v: Math.log10(Math.max(r.nodes, 1)), color: "var(--dfs)" });
+  html += `<div class="block"><h2>Search space (log scale)</h2>${bars(rows)}<p class="note">Upper bound on weeks: (n − 1)/(s − 1) = ${L.upper_bound ?? "∞"}.</p></div>` + about(["golfers"]);
+  const out = $("#g-out"); out.innerHTML = html; grow(out);
+  const pm = $("#pm");
+  if (pm) {
+    pm.onmousemove = e => { const c = e.target.dataset; if (c.a == null) return tipHide();
+      const t = r.schedule.findIndex(week => week.some(grp => grp.includes(+c.a) && grp.includes(+c.b)));
+      tipShow(e, `golfers ${c.a} & ${c.b}: ${c.a === c.b ? "same golfer" : t >= 0 ? "week " + (t + 1) : "never met"}`); };
+    pm.onmouseleave = tipHide;
+  }
+}
+
+/* ======================== SEARCH TREES ======================== */
+const T = { problem: "puzzle", start: "413726580", level: "medium", mcN: 3, mcBoat: 2, inst: "four", presets: null,
+            data: null, view: null, path: [], step: 0, timer: null, levels: 3 };
+const PROBLEMS = [
+  { value: "puzzle", label: "8-Puzzle", meta: "slide the tiles into order", short: "" },
+  { value: "mc", label: "Missionaries & Cannibals", meta: "get everyone across the river", short: "" },
+  { value: "rws", label: "Rotating Workforce", meta: "build a cyclic shift plan", short: "" },
+];
+const PROB_TEXT = {
+  puzzle: "<b>State:</b> the 3×3 board. <b>Actions:</b> move the blank Up, Down, Left or Right. <b>Goal:</b> 1 2 3 / 4 5 6 / 7 8 _. <b>Objective f:</b> number of misplaced tiles.",
+  mc: "<b>State:</b> missionaries and cannibals on the left bank and the side of the boat. <b>Actions:</b> carry one or two people across. <b>Constraint:</b> on a bank with missionaries, cannibals may never outnumber them. <b>Goal:</b> everyone on the right bank. <b>Objective f:</b> people still on the left.",
+  rws: "<b>State:</b> the rotating plan filled up to some day (row by row). <b>Actions:</b> give the next day a shift D, A, N or a day off, keeping the daily demand, the rest rules (no N→D, N→A, A→D) and block lengths (2–6 work days, 1–3 days off). <b>Goal:</b> a full plan that is also valid where the last week wraps into the first. <b>Objective f:</b> missed demand + forbidden changes.",
+};
+const tDD = dropdown($("#t-dd"), PROBLEMS, v => { T.problem = v; tAlgo.set(v === "rws" ? "dfs" : "bfs"); renderParams(); clearTree(); });
+const tAlgo = segmented($("#t-algo"), () => { if (T.problem) clearTree(); });
+
+function goalStr() { return "123/456/780"; }
+function startStr() { return T.start.replace(/(...)(...)(...)/, "$1/$2/$3"); }
+function initialState() {
+  if (T.problem === "puzzle") return startStr();
+  if (T.problem === "mc") return `${T.mcN}M${T.mcN}C B| 0M0C`;
+  return "";
+}
+
+function renderParams() {
+  const el = $("#t-params");
+  if (T.problem === "puzzle") {
+    const L = T.presets ? T.presets.eight_puzzle : {};
+    const opts = [
+      { value: "easy", label: "Easy", meta: "2 moves from the goal", short: "2 moves" },
+      { value: "medium", label: "Medium", meta: "8 moves", short: "8 moves" },
+      { value: "hard", label: "Hard", meta: "14 moves", short: "14 moves" },
+      { value: "hardest", label: "Hardest", meta: "31 moves, the maximum", short: "31 moves" },
+      { value: "custom", label: "Custom", meta: "click tiles or shuffle", short: "your board" },
+    ];
+    el.innerHTML = `<div class="field"><span class="label">Start board</span><div class="dd" id="p-dd"></div></div>
+      <div class="field"><span class="label">&nbsp;</span><button class="btn" id="p-shuffle">Shuffle</button></div>`;
+    const dd = dropdown($("#p-dd"), opts, v => { T.level = v; if (v !== "custom" && L[v]) T.start = L[v]; clearTree(); });
+    dd.set(T.level);
+    $("#p-shuffle").onclick = () => {
+      let b = [1, 2, 3, 4, 5, 6, 7, 8, 0], prev = -1;
+      for (let i = 0; i < 40; i++) {
+        const z = b.indexOf(0), opts2 = [z - 3, z + 3, z % 3 ? z - 1 : -1, z % 3 < 2 ? z + 1 : -1].filter(j => j >= 0 && j < 9 && j !== prev);
+        const j = opts2[Math.floor(Math.random() * opts2.length)]; [b[z], b[j]] = [b[j], b[z]]; prev = z;
+      }
+      T.start = b.join(""); T.level = "custom"; dd.set("custom"); clearTree();
+    };
+    $("#t-hint").innerHTML = "Click a tile next to the blank to change the start board.";
+  } else if (T.problem === "mc") {
+    el.innerHTML = `<div class="field"><span class="label">Missionaries = cannibals</span><div class="chips small" id="mc-n">${[1,2,3,4,5,6].map(k => `<button data-v="${k}" class="${k === T.mcN ? "active" : ""}">${k}</button>`).join("")}</div></div>
+      <div class="field"><span class="label">Boat seats</span><div class="chips small" id="mc-b">${[1,2,3,4].map(k => `<button data-v="${k}" class="${k === T.mcBoat ? "active" : ""}">${k}</button>`).join("")}</div></div>`;
+    const chipsOf = (id, key) => $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
+      T[key] = +b.dataset.v; $(id).querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); clearTree(); });
+    chipsOf("#mc-n", "mcN"); chipsOf("#mc-b", "mcBoat");
+    $("#t-hint").innerHTML = "Filled circles are missionaries, outlined ones cannibals. 3 + 3 with a boat of 2 is the classic puzzle; 4 + 4 with a boat of 2 has no solution.";
+  } else {
+    const opts = [
+      { value: "four", label: "4 employees", meta: "one person on every shift, every day", short: "28 days" },
+      { value: "five", label: "5 employees", meta: "two on the day shift on weekdays, lighter weekend", short: "35 days" },
+    ];
+    el.innerHTML = `<div class="field"><span class="label">Instance</span><div class="dd" id="r-dd"></div></div>`;
+    const dd = dropdown($("#r-dd"), opts, v => { T.inst = v; clearTree(); });
+    dd.set(T.inst);
+    $("#t-hint").innerHTML = "Each row is one week; employee 1 works week 1, then week 2, and so on, wrapping around. BFS and IDDFS run out of nodes here because every solution is at the bottom of the tree.";
+  }
+}
+
+/* stage renderers */
+function stagePuzzle(str, editable) {
+  const d = str.replace(/\//g, ""), z = d.indexOf("0"), goal = "123456780";
+  const near = j => (Math.abs(j - z) === 3) || (Math.abs(j - z) === 1 && Math.floor(j / 3) === Math.floor(z / 3));
+  $("#t-stage").innerHTML = `<div class="p8">` + [...d].map((ch, j) => ch === "0" ? `<div class="blank"></div>`
+    : `<div class="${editable && near(j) ? "movable" : ""} ${goal[j] === ch ? "home" : ""}" data-j="${j}">${ch}</div>`).join("") + `</div>`;
+  if (editable) $("#t-stage").querySelectorAll(".movable").forEach(t => t.onclick = () => {
+    const b = [...T.start], j = +t.dataset.j; [b[z], b[j]] = [b[j], b[z]];
+    T.start = b.join(""); T.level = "custom"; const dd = $("#p-dd"); renderParams(); clearTree();
+  });
+}
+function stageMC(str) {
+  const m = str.match(/(\d+)M(\d+)C (B\||\|B) (\d+)M(\d+)C/);
+  if (!m) return;
+  const ppl = (k, cls, letter) => Array.from({ length: k }, () => `<span class="person ${cls}">${letter}</span>`).join("");
+  $("#t-stage").innerHTML = `<div class="river">
+    <div class="bank"><span class="lbl">Left bank</span><div class="ppl">${ppl(+m[1], "m", "M")}</div><div class="ppl">${ppl(+m[2], "c", "C")}</div></div>
+    <div class="water"><div class="boat ${m[3] === "B|" ? "" : "R"}"></div></div>
+    <div class="bank"><span class="lbl">Right bank</span><div class="ppl">${ppl(+m[4], "m", "M")}</div><div class="ppl">${ppl(+m[5], "c", "C")}</div></div></div>`;
+}
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function stageRWS(str) {
+  const n = T.presets ? T.presets.rws[T.inst].employees : 4;
+  let html = `<table class="rws"><tr><th class="rh"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr>`;
+  for (let w = 0; w < n; w++) {
+    html += `<tr><th class="rh">Week ${w + 1}</th>`;
+    for (let d = 0; d < 7; d++) {
+      const i = w * 7 + d, ch = str[i];
+      const cls = ch === undefined ? "sNone" : ch === "-" ? "sOff" : "s" + ch;
+      html += `<td class="${cls}${i === str.length - 1 ? " last" : ""}">${ch === undefined ? "" : ch === "-" ? "–" : ch}</td>`;
+    }
+    html += `</tr>`;
+  }
+  $("#t-stage").innerHTML = html + `</table><div class="shift-legend"><span><i class="sD"></i>D day</span><span><i class="sA"></i>A afternoon</span><span><i class="sN"></i>N night</span><span><i class="sOff"></i>– off</span></div>`;
+}
+function drawStage(str, editable) {
+  if (T.problem === "puzzle") stagePuzzle(str, editable);
+  else if (T.problem === "mc") stageMC(str);
+  else stageRWS(str === "(empty)" ? "" : str);
+}
+
+/* step player */
+const player = $("#t-player"), range = $("#t-range");
+function setStep(k) {
+  if (!T.path.length) return;
+  T.step = Math.max(0, Math.min(k, T.path.length - 1));
+  range.value = T.step;
+  const s = T.path[T.step];
+  drawStage(s.state, false);
+  const total = T.data && T.view ? T.data.results[T.view].path_length - 1 : T.path.length - 1;
+  $("#t-step").textContent = `Step ${T.step} of ${fmt(total)}${s.action ? " · " + s.action : " · start"}${T.path.length - 1 < total ? ` (showing the first ${T.path.length - 1} steps)` : ""}`;
+}
+function stopPlay() { clearInterval(T.timer); T.timer = null; player.querySelector('[data-p="play"]').textContent = "Play"; }
+player.querySelectorAll("button").forEach(b => b.onclick = () => {
+  const a = b.dataset.p;
+  if (a === "play") {
+    if (T.timer) return stopPlay();
+    if (T.step >= T.path.length - 1) setStep(0);
+    b.textContent = "Pause";
+    T.timer = setInterval(() => { if (T.step >= T.path.length - 1) stopPlay(); else setStep(T.step + 1); }, T.problem === "rws" ? 160 : 450);
+    return;
+  }
+  stopPlay();
+  setStep(a === "first" ? 0 : a === "last" ? T.path.length - 1 : T.step + (a === "next" ? 1 : -1));
+});
+range.oninput = () => { stopPlay(); setStep(+range.value); };
+
+function clearTree() {
+  stopPlay();
+  T.data = null; T.path = []; player.hidden = true;
+  drawStage(initialState(), true);
+  $("#t-out").innerHTML = `<div class="block"><h2>Result</h2><p class="placeholder">Press Solve to build the search tree.</p></div>` + treeAbout();
+}
+function treeAbout() {
+  const keys = tAlgo.value === "all" ? ["bfs", "dfs", "iddfs"] : [tAlgo.value];
+  return `<div class="block about"><h2>Problem</h2><p>${PROB_TEXT[T.problem]}</p></div>
+    <div class="block about"><h2>Algorithm</h2>${keys.map(k => `<p>${TREE_ALGO[k].text}</p>`).join("")}</div>`;
+}
+$("#t-reset").onclick = () => {
+  if (T.problem === "puzzle" && T.presets) { if (T.level === "custom") T.level = "medium"; T.start = T.presets.eight_puzzle[T.level]; renderParams(); }
+  clearTree();
+};
+
+$("#t-solve").onclick = async () => {
+  const btn = $("#t-solve"), algo = tAlgo.value;
+  const lim = $("#t-limit").value.trim();
+  const params = T.problem === "puzzle" ? { start: T.start } : T.problem === "mc" ? { n: T.mcN, boat: T.mcBoat } : { instance: T.inst };
+  stopPlay(); setBusy(btn, true); $("#t-stage").style.opacity = .55;
+  const stop = startTimer($("#t-timer"));
+  try {
+    const data = await post("/api/tree", { problem: T.problem, params, algo, depth_limit: lim === "" ? null : parseInt(lim) });
+    if (data.error) $("#t-out").innerHTML = statusBlock("bad", "Invalid input", esc(data.error));
+    else renderTrees(data);
+  } catch (e) { $("#t-out").innerHTML = serverDown; }
+  finally { stop(); $("#t-stage").style.opacity = ""; setBusy(btn, false); }
+};
+
+function renderTrees(data) {
+  T.data = data;
+  const entries = Object.entries(data.results);
+  const ok = r => !r.timeout && !r.error;
+  const win = entries.find(([, r]) => ok(r) && r.solved);
+  T.view = (win || entries[0] || [null])[0];
+  const unit = T.problem === "puzzle" ? "moves" : T.problem === "mc" ? "crossings" : "days";
+  let html;
+  if (!data.landscape.solvable) {
+    html = statusBlock("bad", "Not solvable", "This board has an odd number of inversions, so no sequence of moves can reach the goal. Every solvable board has an even number.");
+  } else if (win) {
+    const [k, r] = win;
+    const title = T.problem === "rws" ? "Plan found" : `Solved in ${fmt(r.depth)} ${unit}`;
+    const others = entries.filter(([, x]) => ok(x) && x.solved).map(([kk, x]) => `${TREE_ALGO[kk].name}: ${fmt(x.depth)} ${unit}`).join(" · ");
+    html = statusBlock("ok", title, `${entries.length > 1 ? others : TREE_ALGO[k].name + " · solution at depth " + fmt(r.depth)} · objective f = ${r.objective}`);
+  } else {
+    const limited = entries.some(([, r]) => r.timeout || r.status === "limit");
+    html = statusBlock("bad", limited ? "Not finished" : "No solution",
+      limited ? "The search hit its node or time limit before reaching a goal." : "The whole search tree was explored without reaching the goal, so no solution exists.");
+  }
+  if (entries.length) {
+    html += `<div class="block"><h2>Search statistics</h2><div class="table-scroll"><table>
+      <tr><th>Algorithm</th><th class="n">Time</th><th class="n">Generated</th><th class="n">Expanded</th><th class="n">Repeated</th><th class="n">Max frontier</th><th class="n">Solution</th></tr>` +
+      entries.map(([k, r]) => !ok(r)
+        ? `<tr><td>${swatchT(k)}${TREE_ALGO[k].name}</td><td class="n err" colspan="6">${r.timeout ? `stopped at ${r.limit} s` : esc(r.error)}</td></tr>`
+        : `<tr><td>${swatchT(k)}${TREE_ALGO[k].name}</td><td class="n">${ms(r.time)}</td><td class="n">${fmt(r.generated)}</td><td class="n">${fmt(r.expanded)}</td><td class="n">${fmt(r.repeated)}</td><td class="n">${fmt(r.max_frontier)}</td><td class="n">${r.solved ? fmt(r.depth) + " " + unit : r.status === "limit" ? '<span class="err">node limit</span>' : "none"}</td></tr>`).join("") +
+      `</table></div><p class="note">Max frontier is the largest queue (BFS), stack (DFS) or recursion depth (IDDFS), a measure of memory.</p></div>`;
+  }
+  const done = entries.filter(([, r]) => ok(r));
+  if (done.length > 1) {
+    html += `<div class="block"><h2>Nodes generated</h2>` + bars(done.map(([k, r]) => ({ label: TREE_ALGO[k].name, text: fmt(r.generated), v: r.generated, color: TREE_ALGO[k].color }))) + `</div>`;
+  }
+  if (done.length) {
+    html += `<div class="block"><h2>Search tree</h2><div class="tree-tools">` +
+      (done.length > 1 ? `<div class="seg" id="tv-seg">${done.map(([k]) => `<button data-v="${k}" class="${k === T.view ? "active" : ""}">${TREE_ALGO[k].name}</button>`).join("")}</div>` : "") +
+      `<span class="label">Levels</span><div class="chips small" id="tv-lv">${[2,3,4,5,6].map(k => `<button data-v="${k}" class="${k === T.levels ? "active" : ""}">${k}</button>`).join("")}</div></div>
+      <div class="tree-wrap" id="tv-svg"></div>
+      <div class="t-legend">${legendDot("expanded", "expanded (#k = order)")}${legendDot("frontier", "generated, not expanded")}${legendDot("repeated", "repeated state")}${legendDot("cutoff", "cut off at depth limit")}${legendDot("goal", "goal")}${legendDot("path", "solution path")}</div>
+      <p class="note" id="tv-note"></p>
+      <details class="more-info"><summary>Browse every recorded node</summary><div class="outline" id="tv-outline"></div></details></div>`;
+  }
+  const iter = done.find(([, r]) => r.iterations && r.iterations.length);
+  if (iter) {
+    html += `<div class="block"><h2>IDDFS nodes per depth limit (log scale)</h2><div class="iter-chart" id="t-iter"></div>
+      <div class="iter-axis"><span>limit 0</span><span>limit ${iter[1].iterations.at(-1).limit}</span></div></div>`;
+  }
+  const L = data.landscape;
+  const rows = L.rows.map(([label, v], i) => ({ label, text: sci(v), v, color: i ? "var(--muted)" : "var(--line-2)" }));
+  if (done.length) { const mx = Math.max(...done.map(([, r]) => r.generated), 1); rows.push({ label: "Most nodes any algorithm generated", text: fmt(mx), v: Math.log10(mx), color: TREE_ALGO[T.view].color }); }
+  html += `<div class="block"><h2>Search space (log scale)</h2>${bars(rows)}<p class="note">${L.text}</p></div>` + treeAbout();
+  const out = $("#t-out"); out.innerHTML = html; grow(out);
+
+  if ($("#tv-seg")) $("#tv-seg").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("#tv-seg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); T.view = b.dataset.v; showView(); });
+  if ($("#tv-lv")) $("#tv-lv").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("#tv-lv").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); T.levels = +b.dataset.v; drawTreeView(); });
+  if (iter) {
+    const its = iter[1].iterations, max = Math.max(...its.map(i => Math.log10(i.nodes + 1)), 1), chart = $("#t-iter");
+    chart.innerHTML = its.map(i => `<div class="${i.result === "found" ? "found" : ""}"></div>`).join("");
+    [...chart.children].forEach((col, k) => {
+      const it = its[k];
+      col.onmousemove = e => tipShow(e, `limit ${it.limit} · ${fmt(it.nodes)} nodes · ${it.result}`);
+      col.onmouseleave = tipHide;
+      requestAnimationFrame(() => requestAnimationFrame(() => col.style.height = Math.max(Math.log10(it.nodes + 1) / max * 100, 2) + "%"));
+    });
+  }
+  showView();
+}
+const swatchT = k => `<span class="swatch" style="background:${TREE_ALGO[k].color}"></span>`;
+function legendDot(cls, label) {
+  const style = { expanded: "fill:var(--panel);stroke:var(--ink-2)", frontier: "fill:var(--panel);stroke:var(--line-2);stroke-dasharray:3 2",
+    repeated: "fill:var(--soft);stroke:var(--line-2)", cutoff: "fill:var(--warn-bg);stroke:var(--warn-ink)", goal: "fill:var(--ok);stroke:var(--ok)",
+    path: "fill:var(--panel);stroke:var(--bfs);stroke-width:2.6" }[cls];
+  return `<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" style="${style}"/></svg>${label}</span>`;
+}
+
+function showView() {
+  const r = T.data && T.view && T.data.results[T.view];
+  if (!r || r.timeout || r.error) return;
+  T.path = r.path || [];
+  player.hidden = T.path.length < 2;
+  range.max = Math.max(T.path.length - 1, 0);
+  if (T.path.length > 1) setStep(T.problem === "rws" ? T.path.length - 1 : 0); else drawStage(initialState(), false);
+  drawTreeView();
+  const ol = $("#tv-outline");
+  if (ol) { ol.style.setProperty("--pc", TREE_ALGO[T.view].color); buildOutline(ol, r.tree); }
+}
+
+function drawTreeView() {
+  const r = T.data.results[T.view], el = $("#tv-svg");
+  if (!el) return;
+  const { html, depth, map } = treeSVG(r.tree, T.levels, TREE_ALGO[T.view].color);
+  el.innerHTML = html;
+  const notes = [];
+  if (depth < T.levels) notes.push(`Showing ${depth} levels; more would be too wide to draw.`);
+  if (!r.tree_complete) notes.push(`The tree view keeps the first ${fmt(r.tree.length)} generated nodes (plus the solution path) out of ${fmt(r.generated)}.`);
+  if (T.view === "iddfs" && r.iterations.length) notes.push(`This is the tree of the last IDDFS iteration (depth limit ${r.iterations.at(-1).limit}).`);
+  $("#tv-note").textContent = notes.join(" ");
+  const svg = el.querySelector("svg");
+  if (svg) {
+    svg.onmousemove = e => { const g = e.target.closest(".tn"); if (!g) return tipHide(); const n = map.get(+g.dataset.id);
+      tipShow(e, `${n.order ? "#" + n.order + " · " : ""}${n.action ? esc(n.action) + " → " : ""}${esc(n.state)}${n.status === "repeated" ? " · repeated" : n.status === "cutoff" ? " · cut off" : n.status === "goal" ? " · goal" : ""}`); };
+    svg.onmouseleave = tipHide;
+  }
+}
+
+function childrenMap(nodes) {
+  const kids = new Map(), map = new Map(); let root = null;
+  for (const n of nodes) { map.set(n.id, n); if (n.parent == null) root = n; else { if (!kids.has(n.parent)) kids.set(n.parent, []); kids.get(n.parent).push(n); } }
+  return { kids, map, root };
+}
+
+function treeSVG(nodes, maxDepth, color) {
+  const { kids, map, root } = childrenMap(nodes);
+  if (!root) return { html: "", depth: 0, map };
+  const ch = (n, D) => n.depth < D ? (kids.get(n.id) || []) : [];
+  const leaves = (n, D) => { const k = ch(n, D); return k.length ? k.reduce((a, c) => a + leaves(c, D), 0) : 1; };
+  let D = maxDepth;
+  while (D > 1 && leaves(root, D) > 120) D--;
+  const pos = new Map(); let next = 0;
+  const place = n => { const k = ch(n, D); if (!k.length) { pos.set(n.id, next++); return pos.get(n.id); }
+    const xs = k.map(place); const x = (xs[0] + xs[xs.length - 1]) / 2; pos.set(n.id, x); return x; };
+  place(root);
+  let maxD = 0; pos.forEach((_, id) => maxD = Math.max(maxD, map.get(id).depth));
+  const SX = 32, SY = 64, PAD = 24;
+  const W = Math.max(next * SX, 240) + PAD * 2, H = maxD * SY + PAD * 2 + 16;
+  const off = (W - next * SX) / 2;
+  const X = id => off + SX / 2 + pos.get(id) * SX, Y = d => PAD + 12 + d * SY;
+  let edges = "", circles = "";
+  const walk = n => {
+    for (const c of ch(n, D)) { edges += `<line class="te${c.on_path ? " path" : ""}" x1="${X(n.id)}" y1="${Y(n.depth)}" x2="${X(c.id)}" y2="${Y(c.depth)}"/>`; walk(c); }
+    const hidden = n.depth === D ? (kids.get(n.id) || []).length : 0;
+    const label = n.order ? String(n.order) : "";
+    circles += `<g class="tn ${n.status}${n.on_path ? " path" : ""}" data-id="${n.id}" transform="translate(${X(n.id)},${Y(n.depth)})"><circle r="12"/>` +
+      (label ? `<text dy="3.5" style="font-size:${label.length > 3 ? 8 : 10}px">${label}</text>` : "") +
+      (hidden ? `<text class="more" dy="27">+${hidden}</text>` : "") + `</g>`;
+  };
+  walk(root);
+  return { html: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="--pc:${color}">${edges}${circles}</svg>`, depth: D, map };
+}
+
+const OTAG = { goal: '<span class="otag ok">goal</span>', repeated: '<span class="otag">repeated</span>', cutoff: '<span class="otag warn">cut off</span>' };
+function buildOutline(el, nodes) {
+  const { kids, root } = childrenMap(nodes);
+  el.innerHTML = "";
+  if (!root) return;
+  const row = n => {
+    const wrap = document.createElement("div"), r = document.createElement("div"), k = kids.get(n.id) || [];
+    r.className = "orow" + (n.on_path ? " path" : "") + (k.length ? " has-kids" : "");
+    r.innerHTML = `<span class="otog">${k.length ? "▸" : ""}</span><span class="oord">${n.order ? "#" + n.order : ""}</span>` +
+      (n.action ? `<span class="oact">${esc(n.action)}</span>` : "") + `<span class="ostate">${esc(n.state)}</span>${OTAG[n.status] || ""}`;
+    wrap.appendChild(r);
+    if (k.length) {
+      const box = document.createElement("div"); box.className = "okids"; box.hidden = true; wrap.appendChild(box);
+      let built = false;
+      const toggle = open => { if (open && !built) { k.forEach(c => box.appendChild(row(c))); built = true; }
+        box.hidden = !open; r.querySelector(".otog").textContent = open ? "▾" : "▸"; };
+      r.onclick = () => toggle(box.hidden);
+      if (n.depth === 0 || (n.on_path && n.depth < 60)) toggle(true);
+    }
+    return wrap;
+  };
+  el.appendChild(row(root));
+}
+
+fetch("/api/presets").then(r => r.json()).then(p => { T.presets = p; renderParams(); clearTree(); })
+  .catch(() => { $("#t-out").innerHTML = serverDown; });
+renderParams(); clearTree();
 </script>
 </body>
 </html>
