@@ -57,27 +57,6 @@ The search tree of each problem is constructed with BFS, DFS and IDDFS. Every no
 ## Requirements
 Python 3.8+. Standard library only, nothing to install.
 
-## How to run
-```bash
-# 1. Social Golfers
-python3 01_social_golfers/social_golfers.py 8 4 --max   # 32 golfers: how many weeks?
-python3 01_social_golfers/social_golfers.py 8 4 7       # g s w
-
-# 2. Sudoku
-python3 02_sudoku/sudoku.py                  # solves easy, medium and hard
-python3 02_sudoku/sudoku.py --algo both      # BFS vs DFS backtracking
-
-# 3. Latin Square
-python3 03_latin_square/latin_square.py 5    # IDDFS
-python3 03_latin_square/latin_square.py 5 --algo both
-
-# 4. Search Trees
-cd 04_search_trees
-python3 eight_puzzle.py --level hard --algo all
-python3 missionaries_cannibals.py --algo all
-python3 rotating_workforce.py --algo all
-```
-
 ## Web UI
 ```bash
 python3 ui/server.py                         # opens http://localhost:8000
