@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informed Search, CSP, SAT &amp; Metaheuristics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf8; --panel: #ffffff; --soft: #f2f2ef; --hover: #ebebe7;
+    --ink: #1a1a1a; --ink-2: #444441; --muted: #77776f; --line: #e3e3de; --line-2: #c9c9c2;
+    --bfs: #2f5bd3; --dfs: #d4622a; --iddfs: #138a7a;
+    --ok: #1d7a46; --bad: #c43b2f; --warn-bg: #fbf3dc; --warn-ink: #6b5410;
+    --sel: #e8eefc; --peer: #f4f6fb; --conflict-bg: #fbe9e7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121212; --panel: #181818; --soft: #222221; --hover: #2b2b2a;
+      --ink: #ededea; --ink-2: #c8c8c3; --muted: #8f8f88; --line: #2a2a29; --line-2: #3d3d3b;
+      --bfs: #7d9ef5; --dfs: #f0915f; --iddfs: #46c2ae;
+      --ok: #5cc98a; --bad: #f08074; --warn-bg: #2e2714; --warn-ink: #e8cf86;
+      --sel: #23304f; --peer: #1d212a; --conflict-bg: #3a1f1c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121212; --panel: #181818; --soft: #222221; --hover: #2b2b2a;
+    --ink: #ededea; --ink-2: #c8c8c3; --muted: #8f8f88; --line: #2a2a29; --line-2: #3d3d3b;
+    --bfs: #7d9ef5; --dfs: #f0915f; --iddfs: #46c2ae;
+    --ok: #5cc98a; --bad: #f08074; --warn-bg: #2e2714; --warn-ink: #e8cf86;
+    --sel: #23304f; --peer: #1d212a; --conflict-bg: #3a1f1c;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+         font: 15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  /* top bar */
+  .bar { display: flex; align-items: stretch; gap: 32px; padding: 0 28px; background: var(--panel); border-bottom: 1px solid var(--line); flex: none; }
+  .brand { display: flex; align-items: baseline; gap: 12px; padding: 16px 0; }
+  .brand b { font-weight: 600; font-size: 16px; }
+  .brand span { color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { border: 0; background: none; cursor: pointer; padding: 0 12px; color: var(--muted); font-weight: 500;
+                 border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button.active { color: var(--ink); border-color: var(--ink); }
+  .theme-btn { margin-left: auto; align-self: center; border: 1px solid var(--line); background: none; border-radius: 6px;
+               width: 34px; height: 34px; cursor: pointer; display: grid; place-items: center; color: var(--muted); }
+  .theme-btn:hover { color: var(--ink); background: var(--soft); }
+  .theme-btn svg { width: 16px; height: 16px; }
+
+  /* two-pane layout that fills the page */
+  .tab { display: none; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tab.active { display: grid; }
+  .left { background: var(--panel); border-right: 1px solid var(--line); padding: 24px 28px 32px; min-width: 0; }
+  /* board scales to the half-page but always fits the screen height */
+  .inner { width: min(100%, max(340px, calc(100vh - 330px))); margin: 0 auto; }
+  .right { padding: 24px 40px 40px; min-width: 0; }
+  @media (max-width: 960px) {
+    .tab.active { grid-template-columns: minmax(0, 1fr); }
+    .left { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .bar { padding: 0 16px; gap: 16px; flex-wrap: wrap; }
+    .brand { padding: 12px 0 0; width: 100%; }
+    .tabs button { padding: 10px 10px; }
+    .left, .right { padding: 20px 16px 28px; }
+    .tab.active { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 20px; margin-bottom: 20px; }
+  .field { display: grid; gap: 6px; min-width: 0; }
+  .label { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+  .dd { position: relative; width: 240px; max-width: 100%; }
+  .dd-btn { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; height: 36px;
+            padding: 0 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--panel); }
+  .dd-btn:hover { border-color: var(--muted); }
+  .dd.open .dd-btn, .dd-btn:focus-visible { outline: 2px solid var(--bfs); outline-offset: -1px; border-color: transparent; }
+  .dd-btn .meta { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dd-btn svg { margin-left: auto; width: 14px; height: 14px; color: var(--muted); flex: none; }
+  .dd-list { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: max(100%, 270px); margin: 0; padding: 4px; list-style: none;
+             background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); display: none; }
+  .dd.open .dd-list { display: block; }
+  .dd-list li { display: grid; padding: 7px 10px; border-radius: 5px; cursor: pointer; line-height: 1.35; }
+  .dd-list li.hl { background: var(--soft); }
+  .dd-list li[aria-selected="true"] b { color: var(--bfs); }
+  .dd-list b { font-weight: 500; }
+  .dd-list span { font-size: 12.5px; color: var(--muted); }
+
+  .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; height: 36px; }
+  .seg button { border: 0; background: var(--panel); cursor: pointer; padding: 0 14px; font-weight: 500; color: var(--ink-2); }
+  .seg button + button { border-left: 1px solid var(--line-2); }
+  .seg button:hover { background: var(--soft); }
+  .seg button.active { background: var(--ink); color: var(--panel); }
+
+  .chips { display: flex; height: 36px; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+  .chips button { width: 34px; border: 0; background: var(--panel); cursor: pointer; font-weight: 500; }
+  .chips button + button { border-left: 1px solid var(--line-2); }
+  .chips button:hover { background: var(--soft); }
+  .chips button.slow { color: var(--muted); }
+  .chips button.active { background: var(--ink); color: var(--panel); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; cursor: pointer;
+         border: 1px solid var(--line-2); background: var(--panel); font-weight: 500; }
+  .btn:hover { background: var(--soft); }
+  .btn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .btn.primary:hover { opacity: .88; }
+  .btn:disabled { cursor: progress; opacity: .7; }
+  .btn.link { border: 0; background: none; padding: 0 6px; color: var(--muted); }
+  .btn.link:hover { color: var(--ink); background: none; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+  .spacer { flex: 1; }
+  .spinner { width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .timer { font: 13px "IBM Plex Mono", monospace; color: var(--muted); }
+
+  /* sudoku board */
+  .sudoku { display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--panel); }
+  .sudoku.busy { opacity: .55; transition: opacity .2s; }
+  .sudoku input { width: 100%; height: 100%; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 0;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; caret-color: transparent; cursor: pointer;
+    font: 500 clamp(16px, 2.6vw, 34px) "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); background: var(--panel); }
+  .sudoku input.c3 { border-right: 2px solid var(--ink); }
+  .sudoku input.r3 { border-bottom: 2px solid var(--ink); }
+  .sudoku input.c8 { border-right: 0; }
+  .sudoku input.r8 { border-bottom: 0; }
+  .sudoku input.peer { background: var(--peer); }
+  .sudoku input.same { background: var(--sel); }
+  .sudoku input:focus { outline: none; background: var(--sel); box-shadow: inset 0 0 0 2px var(--bfs); }
+  .sudoku input.conflict { color: var(--bad); background: var(--conflict-bg); }
+  .sudoku input.solved { color: var(--bfs); font-weight: 400; animation: fade .3s ease both; }
+  .sudoku input.solved.dfs { color: var(--dfs); }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .numpad { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; margin-top: 12px;
+            border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+  .numpad button { height: 44px; border: 0; background: var(--panel); cursor: pointer; font-weight: 500; display: grid; place-items: center; padding: 0; }
+  .numpad button + button { border-left: 1px solid var(--line); }
+  .numpad button:hover { background: var(--soft); }
+  .numpad svg { width: 17px; height: 17px; color: var(--muted); }
+  .hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+  /* latin board */
+  .latin { display: grid; width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--panel); }
+  .latin div { display: grid; place-items: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+               font-weight: 500; font-size: clamp(13px, 2.2vw, 30px); color: #1a1a1a; }
+  .latin div.lc { border-right: 0; } .latin div.lr { border-bottom: 0; }
+  .latin div.v { animation: fade .3s ease both; }
+  .latin.busy { opacity: .55; }
+
+  .warn { margin-top: 16px; padding: 10px 12px; border-radius: 6px; background: var(--warn-bg); color: var(--warn-ink); font-size: 13.5px; }
+  .warn[hidden] { display: none; }
+  .warn button { border: 0; background: none; padding: 0; color: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+  /* results */
+  .right h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  .block { margin-bottom: 32px; }
+  .status-line { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+  .status-line.ok { color: var(--ok); }
+  .status-line.bad { color: var(--bad); }
+  .status-sub { color: var(--muted); margin: 0; }
+  .placeholder { color: var(--muted); padding: 4px 0 28px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { padding: 9px 12px 9px 0; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 500; color: var(--muted); font-size: 13px; }
+  td.n, th.n { text-align: right; font-family: "IBM Plex Mono", monospace; font-size: 14px; }
+  td.n:last-child, th.n:last-child { padding-right: 0; }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }
+  .table-scroll { overflow-x: auto; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .bars { display: grid; gap: 14px; }
+  .bar-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 5px; }
+  .bar-top span:first-child { color: var(--ink-2); }
+  .bar-top span:last-child { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; white-space: nowrap; }
+  .track { height: 8px; background: var(--soft); border-radius: 2px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--c); transition: width .6s ease; }
+  .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+  .iter-chart { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--line-2); }
+  .iter-chart div { flex: 1; min-width: 2px; background: var(--iddfs); opacity: .45; height: 0; transition: height .6s ease; }
+  .iter-chart div:hover { opacity: 1; }
+  .iter-chart div.found { opacity: 1; }
+  .iter-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .about p { margin: 0 0 10px; color: var(--ink-2); max-width: 75ch; }
+  .about b { font-weight: 600; }
+  .err { color: var(--bad); }
+  kbd { font: 12px "IBM Plex Mono", monospace; padding: 0 5px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--soft); }
+  .tip { position: fixed; z-index: 50; pointer-events: none; padding: 5px 8px; border-radius: 4px; font-size: 12.5px;
+         background: var(--ink); color: var(--panel); opacity: 0; white-space: nowrap; }
+  .inner.wide { width: 100%; }
+  .numin { width: 70px; height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px;
+           background: var(--panel); color: var(--ink); font: 500 15px "IBM Plex Sans", sans-serif; }
+  .numin:focus { outline: 2px solid var(--bfs); outline-offset: -1px; border-color: transparent; }
+  .chips.small button { width: 32px; }
+
+  /* social golfers */
+  .sched { display: grid; gap: 10px; }
+  .week { display: grid; grid-template-columns: 62px repeat(var(--g, 3), minmax(0, 1fr)); gap: 8px; align-items: center; }
+  .wk { font-size: 13px; color: var(--muted); align-self: start; padding-top: 10px; }
+  .week + .week { padding-top: 10px; border-top: 1px solid var(--line); }
+  .groups { display: contents; }
+  .grp { display: grid; grid-template-columns: repeat(var(--s, 3), minmax(0, 1fr)); justify-items: center; gap: 5px; padding: 6px;
+         border: 1px solid var(--line); border-radius: 8px; background: var(--soft); container-type: inline-size; }
+  .gchip { width: 100%; max-width: 64px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-weight: 500;
+           font-size: min(20px, calc(42cqi / var(--s, 3))); color: #1a1a1a; transition: opacity .12s; cursor: default; }
+  .gchip.empty { background: transparent; border: 1px dashed var(--line-2); }
+  .sched.hovering .gchip:not(.hl) { opacity: .22; }
+  .gchip.hl { box-shadow: 0 0 0 2px var(--ink); }
+  .pm { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); width: 100%; max-width: 520px; aspect-ratio: 1; }
+  .pm div { background: var(--panel); }
+  .wk-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .wk-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .wk-legend i { width: 11px; height: 11px; border-radius: 2px; }
+
+  /* search trees: problem stage */
+  .stage { margin-bottom: 4px; container-type: inline-size; }
+  .p8 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, max(300px, calc(100vh - 430px))); aspect-ratio: 1; margin: 0 auto; }
+  .p8 div { display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line-2); border-radius: 8px;
+            font-size: clamp(28px, 5vw, 64px); font-weight: 500; user-select: none; }
+  .p8 .blank { background: transparent; border-style: dashed; }
+  .p8 .movable { cursor: pointer; }
+  .p8 .movable:hover { border-color: var(--ink); background: var(--hover); }
+  .p8 .home { color: var(--ok); }
+  .river { display: grid; grid-template-columns: 1fr 1.2fr 1fr; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .bank { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; background: var(--soft); padding: 10px; }
+  .bank .lbl { font-size: 13px; color: var(--muted); }
+  .bank .ppl { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 42px; }
+  .water { position: relative; background: color-mix(in srgb, var(--bfs) 13%, var(--panel)); }
+  .boat { position: absolute; top: 50%; left: 12px; width: 40%; height: 34px; margin-top: -17px; border-radius: 0 0 20px 20px;
+          background: var(--ink); transition: left .35s ease; }
+  .boat.R { left: calc(60% - 12px); }
+  .person { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 600; }
+  .person.m { background: var(--ink); color: var(--panel); }
+  .person.c { border: 2px solid var(--dfs); color: var(--dfs); background: var(--panel); }
+  .rws { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+  .rws th { font-size: 12px; color: var(--muted); font-weight: 500; text-align: center; padding: 0 0 2px; border: 0; }
+  .rws th.rh { text-align: left; width: 64px; }
+  .rws { border-spacing: 5px; }
+  .rws th { font-size: 13px; }
+  .rws td { height: min(64px, calc(100cqi / 9)); text-align: center; border-radius: 6px; font-weight: 500; font-size: clamp(14px, 1.6vw, 22px); padding: 0; border: 0; }
+  .sD { background: #f5d98a; color: #1a1a1a; }
+  .sA { background: #a9c8ef; color: #1a1a1a; }
+  .sN { background: #4f5499; color: #fff; }
+  .sOff { background: var(--soft); color: var(--muted); }
+  .sNone { box-shadow: inset 0 0 0 1px var(--line-2); }
+  .rws td.last { box-shadow: inset 0 0 0 2px var(--ink); }
+  .shift-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .shift-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .player { display: flex; align-items: center; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+  .player[hidden] { display: none; }
+  .player .btn { height: 32px; padding: 0 10px; }
+  .player input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+  .player .step { font: 13px "IBM Plex Mono", monospace; color: var(--muted); width: 100%; }
+
+  /* search trees: drawn tree + outline */
+  .tree-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 10px; }
+  .tree-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); max-height: 460px; }
+  .tree-wrap svg { display: block; margin: 0 auto; }
+  .te { stroke: var(--line-2); stroke-width: 1.2; }
+  .te.path { stroke: var(--pc); stroke-width: 2.6; }
+  .tn circle { fill: var(--panel); stroke: var(--ink-2); stroke-width: 1.2; }
+  .tn text { font: 500 10px "IBM Plex Mono", monospace; fill: var(--ink); text-anchor: middle; pointer-events: none; }
+  .tn.frontier circle { stroke: var(--line-2); stroke-dasharray: 3 2; }
+  .tn.repeated circle { fill: var(--soft); stroke: var(--line-2); }
+  .tn.repeated text { fill: var(--muted); }
+  .tn.cutoff circle { fill: var(--warn-bg); stroke: var(--warn-ink); }
+  .tn.path circle { stroke: var(--pc); stroke-width: 2.6; }
+  .tn.goal circle { fill: var(--ok); stroke: var(--ok); }
+  .tn.goal text { fill: #fff; }
+  .tn text.more { fill: var(--muted); font-size: 9px; }
+  .tn:hover circle { stroke: var(--ink); stroke-width: 2; }
+  .t-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .t-legend svg { vertical-align: -3px; margin-right: 5px; }
+  .outline { font: 13px/1.5 "IBM Plex Mono", monospace; border: 1px solid var(--line); border-radius: 6px; max-height: 380px;
+             overflow: auto; padding: 6px 0; background: var(--panel); margin-top: 12px; }
+  .orow { display: flex; gap: 8px; align-items: center; padding: 1px 10px; white-space: nowrap; cursor: default; }
+  .orow:hover { background: var(--soft); }
+  .orow.has-kids { cursor: pointer; }
+  .otog { width: 12px; color: var(--muted); flex: none; }
+  .oord { color: var(--muted); min-width: 44px; }
+  .oact { color: var(--ink-2); }
+  .oact::before { content: "["; color: var(--muted); } .oact::after { content: "]"; color: var(--muted); }
+  .orow.path .ostate { font-weight: 600; color: var(--pc); }
+  .otag { font: 11px "IBM Plex Sans", sans-serif; padding: 0 6px; border-radius: 3px; background: var(--soft); color: var(--muted); }
+  .otag.ok { background: var(--ok); color: #fff; }
+  .otag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .okids { margin-left: 16px; border-left: 1px solid var(--line); }
+  details.more-info summary { cursor: pointer; color: var(--muted); font-size: 13.5px; margin-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* ---- Detyra 2 additions ---- */
+  select.sel { height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; min-width: 200px; }
+  select.sel:focus { outline: 2px solid var(--bfs); outline-offset: -1px; border-color: transparent; }
+  .check { display: inline-flex; align-items: center; gap: 6px; height: 36px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+  .hchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hchips button { height: 32px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); cursor: pointer; font-size: 13.5px; }
+  .hchips button.active { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .hidden { display: none !important; }
+
+  /* queens board */
+  .qboard { display: grid; width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); }
+  .qboard div { display: grid; place-items: center; font-size: clamp(10px, 2vw, 26px); line-height: 1; }
+  .qboard .lt { background: var(--panel); } .qboard .dk { background: var(--soft); }
+  .qboard .bk { background: repeating-linear-gradient(45deg, var(--line-2) 0 3px, transparent 3px 7px), var(--soft); }
+  .qboard .q { color: var(--bfs); font-weight: 600; animation: fade .3s ease both; }
+
+  /* killer sudoku */
+  .killer { position: relative; display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--panel); }
+  .killer .cell { position: relative; display: grid; place-items: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+                  font: 500 clamp(15px, 2.4vw, 30px) "IBM Plex Sans", system-ui, sans-serif; }
+  .killer .cell.c3 { border-right: 2px solid var(--ink); } .killer .cell.r3 { border-bottom: 2px solid var(--ink); }
+  .killer .cell.c8 { border-right: 0; } .killer .cell.r8 { border-bottom: 0; }
+  .killer .cage { position: absolute; inset: 3px; border: 0 dashed var(--muted); pointer-events: none; }
+  .killer .sum { position: absolute; top: 2px; left: 4px; font: 500 clamp(8px, 1vw, 12px) "IBM Plex Mono", monospace; color: var(--ink-2); background: var(--panel); padding: 0 1px; z-index: 2; }
+  .killer .v { color: var(--bfs); animation: fade .3s ease both; }
+
+  /* seating */
+  .tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tcard { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel); }
+  .tcard h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+  .tcard h4 span { color: var(--muted); font-weight: 400; font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+  .guests { display: flex; flex-wrap: wrap; gap: 4px; }
+  .guest { font: 12px "IBM Plex Mono", monospace; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line-2); cursor: default; }
+  .guest.M { color: var(--bfs); } .guest.F { color: var(--dfs); }
+  .guest.tg { background: var(--sel); }
+  .guests.hovering .guest:not(.hl) { opacity: .25; }
+  .formula { font: 13px/1.7 "IBM Plex Mono", monospace; color: var(--ink-2); background: var(--soft); border-radius: 6px; padding: 10px 12px; overflow-x: auto; white-space: pre; }
+
+  /* torso chart */
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .axis { stroke: var(--line-2); } .chart text { fill: var(--muted); font: 11px "IBM Plex Mono", monospace; }
+  .chart .area { fill: var(--sel); } .chart .step { fill: none; stroke: var(--bfs); stroke-width: 2; }
+  .chart .pt { fill: var(--panel); stroke: var(--bfs); stroke-width: 2; }
+  .chart .arch { fill: var(--muted); opacity: .35; }
+  .pill { display: inline-block; font: 12px "IBM Plex Mono", monospace; padding: 1px 6px; border-radius: 4px; background: var(--soft); margin: 0 4px 4px 0; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>Informed Search · CSP · SAT · Metaheuristics</b><span>Detyra 2 · AI 2026/27</span></div>
+  <nav class="tabs" id="tabs">
+    <button class="active" data-tab="queens">Blocked N-Queens</button>
+    <button data-tab="sat">SAT Seating</button>
+    <button data-tab="killer">Killer Sudoku</button>
+    <button data-tab="torso">Torso</button>
+  </nav>
+  <button class="theme-btn" id="theme" aria-label="Toggle dark mode"></button>
+</header>
+
+<!-- ===================== QUEENS ===================== -->
+<main class="tab active" id="tab-queens">
+  <aside class="left"><div class="inner">
+    <div class="controls">
+      <div class="field"><span class="label">Instance</span><select class="sel" id="q-inst"></select></div>
+      <div class="field q-rand"><span class="label">N</span><input class="numin" id="q-n" type="number" min="4" max="30" value="14"></div>
+      <div class="field q-rand"><span class="label">Blocked %</span><input class="numin" id="q-r" type="number" min="0" max="60" value="15"></div>
+      <div class="field q-rand"><span class="label">Seed</span><input class="numin" id="q-seed" type="number" min="0" value="7"></div>
+    </div>
+    <div class="field" style="margin-bottom:16px"><span class="label">Heuristics</span><div class="hchips" id="q-h"></div></div>
+    <div class="qboard" id="q-board"></div>
+    <p class="hint">Hatched squares are blocked. The board shows the solution of the first heuristic that finds one.</p>
+    <div class="actions"><button class="btn primary" id="q-solve">Solve with A*</button><span class="timer" id="q-timer"></span></div>
+  </div></aside>
+  <section class="right" id="q-out"><div class="block"><h2>Result</h2><p class="placeholder">Pick an instance and press Solve.</p></div></section>
+</main>
+
+<!-- ===================== SAT ===================== -->
+<main class="tab" id="tab-sat">
+  <aside class="left"><div class="inner wide">
+    <div class="controls">
+      <div class="field"><span class="label">Seed</span><input class="numin" id="s-seed" type="number" min="0" value="1"></div>
+      <div class="field"><span class="label">Forbidden pairs</span><input class="numin" id="s-f" type="number" min="0" max="1500" value="250" style="width:90px"></div>
+      <div class="field"><span class="label">Together pairs</span><input class="numin" id="s-t" type="number" min="0" max="150" value="30" style="width:90px"></div>
+      <label class="check"><input type="checkbox" id="s-unsat"> contradictory lists (UNSAT)</label>
+    </div>
+    <div class="tables" id="s-tables"></div>
+    <p class="hint"><span style="color:var(--bfs)">blue</span> = man, <span style="color:var(--dfs)">orange</span> = woman, shaded = in a "together" pair. Hover a guest to see who they must / must not sit with.</p>
+    <div class="actions"><button class="btn primary" id="s-solve">Encode &amp; solve</button><span class="timer" id="s-timer"></span></div>
+  </div></aside>
+  <section class="right" id="s-out"><div class="block"><h2>Formula</h2>
+<div class="formula">x(g,t) = guest g sits at table t
+(1) ∨_t x(g,t)                         every guest has a table
+(2) ¬x(g,t) ∨ ¬x(g,t')                 at most one table
+(3) AtMost_10 {x(g,t) : g}             10 chairs per table
+(4) ¬x(a,t) ∨ ¬x(b,t)                  (a,b) forbidden
+(5) x(a,t) ↔ x(b,t)                    (a,b) together
+(6) AtMost_6 men, AtMost_6 women       |m − w| ≤ 3 at a full table</div>
+  </div></section>
+</main>
+
+<!-- ===================== KILLER ===================== -->
+<main class="tab" id="tab-killer">
+  <aside class="left"><div class="inner">
+    <div class="controls">
+      <div class="field"><span class="label">Puzzle</span><div class="seg" id="k-level"><button class="active" data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div></div>
+      <div class="field"><span class="label">Solvers</span><div class="hchips" id="k-algos"></div></div>
+    </div>
+    <div class="killer" id="k-board"></div>
+    <p class="hint">Dashed outlines are cages; the small number is the cage sum. There are no given digits.</p>
+    <div class="actions"><button class="btn primary" id="k-solve">Solve</button><span class="timer" id="k-timer"></span></div>
+  </div></aside>
+  <section class="right" id="k-out"><div class="block"><h2>Result</h2><p class="placeholder">Press Solve to compare the CSP techniques.</p></div></section>
+</main>
+
+<!-- ===================== TORSO ===================== -->
+<main class="tab" id="tab-torso">
+  <aside class="left"><div class="inner wide">
+    <div class="controls">
+      <div class="field"><span class="label">Graph</span><div class="seg" id="t-graph"><button class="active" data-v="easy">Easy</button><button data-v="medium">Medium</button></div></div>
+      <div class="field"><span class="label">Algorithm</span><select class="sel" id="t-algo">
+        <option value="all">Pipeline (greedy → builder → GRASP → IG)</option>
+        <option value="greedy">Min-degree / min-fill</option>
+        <option value="builder">Torso builder</option>
+        <option value="grasp">GRASP</option>
+        <option value="ig">Iterated Greedy (SA acceptance)</option>
+        <option value="hc">Hill Climbing</option>
+        <option value="sa">Simulated Annealing</option>
+      </select></div>
+      <div class="field"><span class="label">Seconds / phase</span><input class="numin" id="t-sec" type="number" min="1" max="120" value="8"></div>
+    </div>
+    <div class="chart" id="t-chart"></div>
+    <p class="hint">Trade-off curve: torso width (x) against threshold t (y, smaller = bigger torso). Grey dots = every archived point, circles = the 20 chosen ones; the shaded area is the hypervolume.</p>
+    <div class="actions"><button class="btn primary" id="t-solve">Run</button><span class="timer" id="t-timer"></span></div>
+  </div></aside>
+  <section class="right" id="t-out"><div class="block"><h2>Result</h2><p class="placeholder">Easy: 8 s per phase is enough. Medium: use 60 s or more per phase (one construction takes a few seconds there).</p></div></section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = x => x == null ? "–" : Number(x).toLocaleString("en-US");
+const sec = t => t < 0.01 ? (t * 1000).toFixed(1) + " ms" : t.toFixed(t < 1 ? 3 : 2) + " s";
+const pow10 = l => l < 6 ? fmt(Math.round(10 ** l)) : (10 ** (l % 1)).toFixed(1) + "·10<sup>" + Math.floor(l) + "</sup>";
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+
+/* theme */
+const root = document.documentElement;
+const ICON = {
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+};
+const theme = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const paintTheme = () => $("#theme").innerHTML = theme() === "dark" ? ICON.sun : ICON.moon;
+try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+paintTheme();
+$("#theme").onclick = () => { root.dataset.theme = theme() === "dark" ? "light" : "dark"; try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {} paintTheme(); };
+
+/* tabs */
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
+});
+function seg(id, cb) {
+  const el = $(id);
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    el.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); cb && cb(b.dataset.v);
+  });
+  return () => el.querySelector("button.active").dataset.v;
+}
+function chips(id, items, on) {
+  const el = $(id);
+  el.innerHTML = items.map(([k, label]) => `<button data-k="${k}" class="${on.includes(k) ? "active" : ""}">${label}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => b.classList.toggle("active"));
+  return () => [...el.querySelectorAll("button.active")].map(b => b.dataset.k);
+}
+async function call(path, body, btn, timer) {
+  btn.disabled = true; const t0 = performance.now();
+  const old = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span> Running';
+  const iv = setInterval(() => timer.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s", 100);
+  try {
+    const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    return await r.json();
+  } catch (e) { return {error: String(e)}; }
+  finally { clearInterval(iv); btn.disabled = false; btn.innerHTML = old; }
+}
+const errBlock = msg => `<div class="block"><h2>Result</h2><p class="err">${esc(msg)}</p></div>`;
+const runState = r => r.timeout ? `time limit (${r.limit} s)` : r.error ? "error: " + esc(r.error) : null;
+
+/* ---------------- QUEENS ---------------- */
+let presets = null, qGet = null;
+function drawQueens(n, blocked, sol) {
+  const b = new Set(blocked.map(([r, c]) => r * n + c)), el = $("#q-board");
+  el.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  let h = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const q = sol && sol[r] === c, cls = b.has(r * n + c) ? "bk" : ((r + c) % 2 ? "dk" : "lt");
+    h += `<div class="${cls}${q ? " q" : ""}">${q ? "♛" : ""}</div>`;
+  }
+  el.innerHTML = h;
+}
+$("#q-inst").onchange = () => document.querySelectorAll(".q-rand").forEach(e => e.classList.toggle("hidden", $("#q-inst").value !== "rand"));
+$("#q-solve").onclick = async () => {
+  const v = $("#q-inst").value;
+  const body = {heuristics: qGet(), limit: 50000};
+  if (v === "rand") Object.assign(body, {n: +$("#q-n").value, ratio: +$("#q-r").value / 100, seed: +$("#q-seed").value});
+  else body.instance = +v;
+  if (!body.heuristics.length) return;
+  const d = await call("/api/queens", body, $("#q-solve"), $("#q-timer"));
+  if (d.error) { $("#q-out").innerHTML = errBlock(d.error); return; }
+  const keys = Object.keys(d.results);
+  const first = keys.map(k => d.results[k]).find(r => r.solution);
+  drawQueens(d.n, d.blocked, first && first.solution);
+  const maxE = Math.max(1, ...keys.map(k => d.results[k].expanded || 0));
+  const rows = keys.map(k => {
+    const r = d.results[k], h = presets.heuristics[k], bad = runState(r);
+    const st = bad || (r.solution ? "solved" : r.limit ? "node limit" : "no solution");
+    return `<tr><td>${k} ${h.label}</td><td>${h.admissible ? "yes" : "no"}</td><td>${st}</td>
+      <td class="n">${fmt(r.expanded)}</td><td class="n">${fmt(r.generated)}</td><td class="n">${fmt(r.pruned)}</td><td class="n">${fmt(r.max_frontier)}</td><td class="n">${r.time != null ? sec(r.time) : "–"}</td></tr>`;
+  }).join("");
+  const bars = keys.map(k => { const r = d.results[k]; const w = r.expanded ? Math.max(2, 100 * Math.log10(r.expanded + 1) / Math.log10(maxE + 1)) : 0;
+    return `<div><div class="bar-top"><span>${k} ${presets.heuristics[k].label}</span><span>${fmt(r.expanded)}${r.limit ? "+" : ""}</span></div><div class="track"><div class="fill" style="--c:var(--${r.solution ? "bfs" : "dfs"});width:${w}%"></div></div></div>`; }).join("");
+  const L = d.landscape;
+  $("#q-out").innerHTML = `
+    <div class="block"><h2>${esc(d.name)}</h2>
+      <p class="status-line ${first ? "ok" : "bad"}">${first ? "Solved, f = " + first.objective : "No solution found"}</p>
+      ${first ? `<p class="status-sub mono">${esc(first.asp)}</p>` : ""}</div>
+    <div class="block"><h2>A* per heuristic</h2><div class="table-scroll"><table>
+      <tr><th>heuristic</th><th>admissible</th><th>status</th><th class="n">expanded</th><th class="n">generated</th><th class="n">pruned</th><th class="n">max frontier</th><th class="n">time</th></tr>${rows}</table></div></div>
+    <div class="block"><h2>Expanded nodes (log scale)</h2><div class="bars">${bars}</div>
+      <p class="note">Orange = stopped at the node limit (50 000).</p></div>
+    <div class="block"><h2>Landscape</h2><table>
+      <tr><td>free squares</td><td class="n">${fmt(L.free)}</td></tr>
+      <tr><td>any N free squares</td><td class="n">${pow10(L.any_log10)}</td></tr>
+      <tr><td>one queen per row</td><td class="n">${pow10(L.rows_log10)}</td></tr>
+      <tr><td>N! (rows and columns distinct)</td><td class="n">${pow10(L.perm_log10)}</td></tr></table></div>`;
+};
+
+/* ---------------- SAT ---------------- */
+$("#s-solve").onclick = async () => {
+  const d = await call("/api/sat", {seed: +$("#s-seed").value, forbidden: +$("#s-f").value, together: +$("#s-t").value, unsat: $("#s-unsat").checked}, $("#s-solve"), $("#s-timer"));
+  const bad = d.error || (d.timeout && "time limit");
+  if (bad) { $("#s-out").innerHTML = errBlock(bad); return; }
+  const partner = {}, enemy = {};
+  d.together_pairs.forEach(([a, b]) => { (partner[a] ||= []).push(b); (partner[b] ||= []).push(a); });
+  d.forbidden_pairs.forEach(([a, b]) => { (enemy[a] ||= []).push(b); (enemy[b] ||= []).push(a); });
+  if (d.sat) {
+    $("#s-tables").innerHTML = d.tables.map((gs, t) => { const m = gs.filter(g => d.gender[g] === "M").length;
+      return `<div class="tcard"><h4>Table ${t + 1}<span>${m} M · ${gs.length - m} W</span></h4><div class="guests">${gs.map(g =>
+        `<span class="guest ${d.gender[g]}${partner[g] ? " tg" : ""}" data-g="${g}">M${g + 1}</span>`).join("")}</div></div>`; }).join("");
+    document.querySelectorAll("#s-tables .guest").forEach(el => {
+      el.onmouseenter = () => { const g = +el.dataset.g, set = new Set([g, ...(partner[g] || [])]);
+        document.querySelectorAll("#s-tables .guests").forEach(x => x.classList.add("hovering"));
+        document.querySelectorAll("#s-tables .guest").forEach(x => x.classList.toggle("hl", set.has(+x.dataset.g)));
+        el.title = `together with: ${(partner[g] || []).map(x => "M" + (x + 1)).join(", ") || "–"}\nnot with: ${(enemy[g] || []).map(x => "M" + (x + 1)).join(", ") || "–"}`; };
+      el.onmouseleave = () => document.querySelectorAll("#s-tables .guests").forEach(x => x.classList.remove("hovering"));
+    });
+  } else $("#s-tables").innerHTML = "";
+  const s = d.stats;
+  $("#s-out").innerHTML = `
+    <div class="block"><h2>Result</h2>
+      <p class="status-line ${d.sat ? "ok" : "bad"}">${d.sat ? "SAT, objective f = " + d.objective : "UNSAT: no seating exists"}</p>
+      <p class="status-sub">100 guests (${d.men} men, ${100 - d.men} women), ${d.forbidden} forbidden and ${d.together} together pairs</p></div>
+    <div class="block"><h2>CNF formula</h2><table>
+      ${Object.entries(d.counts).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(v)}</td></tr>`).join("")}
+      <tr><th>total</th><th class="n">${fmt(d.nclauses)} clauses · ${fmt(d.nvars)} variables</th></tr></table></div>
+    <div class="block"><h2>CDCL solver</h2><table>
+      <tr><td>time</td><td class="n">${sec(d.time)}</td></tr><tr><td>decisions</td><td class="n">${fmt(s.decisions)}</td></tr>
+      <tr><td>conflicts</td><td class="n">${fmt(s.conflicts)}</td></tr><tr><td>learned clauses</td><td class="n">${fmt(s.learned)}</td></tr>
+      <tr><td>restarts</td><td class="n">${fmt(s.restarts)}</td></tr><tr><td>propagations</td><td class="n">${fmt(s.propagations)}</td></tr></table></div>`;
+};
+
+/* ---------------- KILLER ---------------- */
+const kLevel = seg("#k-level", v => drawKiller(presets.killerInfo[v]));
+const kAlgos = chips("#k-algos", [["bt", "Backtracking"], ["fc", "Forward checking"], ["mrv", "FC + MRV"], ["prop", "Propagation"]], ["bt", "fc", "mrv", "prop"]);
+function drawKiller(cages, sol) {
+  const cageOf = Array(81), sumAt = {};
+  cages.forEach((c, k) => { c.cells.forEach(x => cageOf[x] = k); sumAt[Math.min(...c.cells)] = c.sum; });
+  let h = "";
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9), c = i % 9, k = cageOf[i];
+    const top = r === 0 || cageOf[i - 9] !== k, bot = r === 8 || cageOf[i + 9] !== k;
+    const lef = c === 0 || cageOf[i - 1] !== k, rig = c === 8 || cageOf[i + 1] !== k;
+    const bw = `border-width:${top ? 1 : 0}px ${rig ? 1 : 0}px ${bot ? 1 : 0}px ${lef ? 1 : 0}px;inset:${top ? 3 : 0}px ${rig ? 3 : -1}px ${bot ? 3 : -1}px ${lef ? 3 : 0}px`;
+    h += `<div class="cell${c === 2 || c === 5 ? " c3" : ""}${r === 2 || r === 5 ? " r3" : ""}${c === 8 ? " c8" : ""}${r === 8 ? " r8" : ""}">
+      <div class="cage" style="${bw}"></div>${sumAt[i] != null ? `<span class="sum">${sumAt[i]}</span>` : ""}${sol ? `<span class="v">${sol[i]}</span>` : ""}</div>`;
+  }
+  $("#k-board").innerHTML = h;
+}
+$("#k-solve").onclick = async () => {
+  const algos = kAlgos(); if (!algos.length) return;
+  const d = await call("/api/killer", {level: kLevel(), algos, limit: 200000}, $("#k-solve"), $("#k-timer"));
+  if (d.error) { $("#k-out").innerHTML = errBlock(d.error); return; }
+  const names = {bt: "Backtracking", fc: "Forward checking", mrv: "FC + MRV", prop: "MRV + propagation"};
+  const ok = algos.map(a => d.results[a]).find(r => r.solution);
+  drawKiller(d.info.cages, ok && ok.solution);
+  const maxN = Math.max(1, ...algos.map(a => d.results[a].nodes || 0));
+  const I = d.info;
+  $("#k-out").innerHTML = `
+    <div class="block"><h2>Result</h2><p class="status-line ${ok ? "ok" : "bad"}">${ok ? "Solved, f = " + ok.objective : "Not solved within the node limit"}</p></div>
+    <div class="block"><h2>CSP techniques</h2><table>
+      <tr><th>solver</th><th>status</th><th class="n">nodes</th><th class="n">backtracks</th><th class="n">time</th></tr>
+      ${algos.map(a => { const r = d.results[a]; const st = runState(r) || ({solved: "solved", limit: "node limit", none: "no solution"})[r.status];
+        return `<tr><td>${names[a]}</td><td>${st}</td><td class="n">${fmt(r.nodes)}</td><td class="n">${fmt(r.backtracks)}</td><td class="n">${r.time != null ? sec(r.time) : "–"}</td></tr>`; }).join("")}</table></div>
+    <div class="block"><h2>Nodes (log scale)</h2><div class="bars">${algos.map(a => { const r = d.results[a]; const w = r.nodes ? Math.max(2, 100 * Math.log10(r.nodes + 1) / Math.log10(maxN + 1)) : 0;
+      return `<div><div class="bar-top"><span>${names[a]}</span><span>${fmt(r.nodes)}</span></div><div class="track"><div class="fill" style="--c:var(--${r.status === "solved" ? "bfs" : "dfs"});width:${w}%"></div></div></div>`; }).join("")}</div>
+      <p class="note">Orange = stopped at the node limit (200 000).</p></div>
+    <div class="block"><h2>Landscape</h2><table>
+      <tr><td>cages</td><td class="n">${I.count} (sizes ${I.min}–${I.max}, avg ${I.avg.toFixed(1)})</td></tr>
+      <tr><td>naive 9^81</td><td class="n">${pow10(I.naive_log10)}</td></tr>
+      <tr><td>after cage combinations</td><td class="n">${pow10(I.pruned_log10)}</td></tr></table></div>`;
+};
+
+/* ---------------- TORSO ---------------- */
+const tGraph = seg("#t-graph");
+function drawFront(n, pts, arch) {
+  const W = 640, H = 360, P = {l: 56, r: 16, t: 14, b: 36};
+  const maxW = Math.max(...pts.map(p => p[0]), ...arch.map(p => p[0]), 1) * 1.08;
+  const X = w => P.l + (W - P.l - P.r) * w / maxW, Y = t => P.t + (H - P.t - P.b) * t / n;
+  const s = [...pts].sort((a, b) => a[0] - b[0]);
+  let d = `M${X(s[0][0])},${Y(n)}`;
+  s.forEach((p, i) => { d += ` L${X(p[0])},${Y(p[1])}`; const nx = i + 1 < s.length ? s[i + 1][0] : maxW; d += ` L${X(nx)},${Y(p[1])}`; });
+  const area = d + ` L${X(maxW)},${Y(n)} Z`;
+  const ticksX = [...Array(6)].map((_, i) => Math.round(maxW * i / 5)), ticksY = [...Array(5)].map((_, i) => Math.round(n * i / 4));
+  $("#t-chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <path class="area" d="${area}"/>
+    ${arch.map(p => `<circle class="arch" cx="${X(p[0])}" cy="${Y(p[1])}" r="2"/>`).join("")}
+    <path class="step" d="${d}"/>
+    ${s.map(p => `<circle class="pt" cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5"><title>width ${p[0]}, t ${p[1]} (torso ${n - p[1]})</title></circle>`).join("")}
+    <line class="axis" x1="${P.l}" y1="${H - P.b}" x2="${W - P.r}" y2="${H - P.b}"/><line class="axis" x1="${P.l}" y1="${P.t}" x2="${P.l}" y2="${H - P.b}"/>
+    ${ticksX.map(v => `<text x="${X(v)}" y="${H - P.b + 16}" text-anchor="middle">${v}</text>`).join("")}
+    ${ticksY.map(v => `<text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
+    <text x="${(W + P.l) / 2}" y="${H - 4}" text-anchor="middle">width</text>
+    <text x="12" y="${P.t + 10}">t</text></svg>`;
+}
+$("#t-solve").onclick = async () => {
+  const d = await call("/api/torso", {graph: tGraph(), algo: $("#t-algo").value, seconds: +$("#t-sec").value}, $("#t-solve"), $("#t-timer"));
+  const bad = d.error || (d.timeout && `time limit (${d.limit} s)`);
+  if (bad) { $("#t-out").innerHTML = errBlock(bad); return; }
+  drawFront(d.n, d.points, d.archive);
+  const names = {greedy: "min-degree / min-fill", builder: "torso builder", grasp: "GRASP", ig: "Iterated Greedy", hc: "Hill Climbing", sa: "Simulated Annealing"};
+  $("#t-out").innerHTML = `
+    <div class="block"><h2>Hypervolume of the 20 points</h2>
+      <p class="status-line ok">${fmt(d.hv)}</p>
+      <p class="status-sub">${(100 * d.hv / (d.n * d.n)).toFixed(2)} % of n² = ${fmt(d.n * d.n)} · ESA score ${fmt(-d.hv)} · graph n = ${fmt(d.n)}, m = ${fmt(d.m)}</p></div>
+    <div class="block"><h2>${d.rows.length > 1 ? "Pipeline (HV after each phase)" : "Run"}</h2><table>
+      <tr><th>algorithm</th><th class="n">HV of 20 points</th><th class="n">front size</th><th class="n">time</th></tr>
+      ${d.rows.map(r => `<tr><td>${names[r.algo]}</td><td class="n">${fmt(r.hv)}</td><td class="n">${r.front}</td><td class="n">${sec(r.time)}</td></tr>`).join("")}</table></div>
+    <div class="block"><h2>Chosen (width, t) points</h2>${d.points.map(p => `<span class="pill">(${p[0]}, ${p[1]})</span>`).join("")}
+      <p class="note">Every point is re-evaluated with the official rules before it is shown.</p></div>`;
+};
+
+/* init */
+(async () => {
+  presets = await (await fetch("/api/presets")).json();
+  $("#q-inst").innerHTML = presets.queens.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("") + `<option value="rand">random instance…</option>`;
+  $("#q-inst").value = "4"; $("#q-inst").onchange();
+  qGet = chips("#q-h", Object.entries(presets.heuristics).map(([k, h]) => [k, `${k} ${h.label}`]), ["h1", "h2", "h4", "h5"]);
+  drawQueens(16, [], null);
+  presets.killerInfo = {};
+  for (const [lvl, text] of Object.entries(presets.killer)) {
+    const lines = text.split("\n").filter(Boolean), grid = lines.slice(0, 9), sums = {};
+    lines.slice(9).join(" ").split(/\s+/).filter(Boolean).forEach(t => { const [k, v] = t.split("="); sums[k] = +v; });
+    const cages = {}; grid.forEach((row, r) => [...row].forEach((ch, c) => (cages[ch] ||= {sum: sums[ch], cells: []}).cells.push(r * 9 + c)));
+    presets.killerInfo[lvl] = Object.values(cages);
+  }
+  drawKiller(presets.killerInfo.easy);
+})();
+</script>
+</body>
+</html>

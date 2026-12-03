@@ -4,6 +4,8 @@ Solutions for **Detyra 1 – Uninformed Search Techniques** (Artificial Intellig
 
 Four problems are solved with **uninformed search**: algorithms that don't know how far a state is from the goal and only explore the search tree systematically. Each task has its own folder with the Python code and a README that covers what the assignment asks for: the **model**, the **representation** (variables, domains, constraints), the **objective function**, the **landscape** (size of the search space) and the **search algorithm** with results.
 
+> **Detyra 2 – Informed Search, CSP, SAT and Metaheuristics** is in the [`Detyra2/`](Detyra2/README.md) folder. It covers Blocked N-Queens with A* and admissible heuristics, guest seating as a SAT formula with a CDCL solver, Killer Sudoku with constraint programming, and the ESA Torso Decompositions challenge with metaheuristics. It follows the same structure and has its own web UI (`cd Detyra2 && python3 ui/server.py`).
+
 ## The tasks
 
 ### 1. Social Golfers Problem – DFS + backtracking
