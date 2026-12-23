@@ -1,6 +1,6 @@
 # Detyra 3 – Game Theory: MiniMax with Alpha-Beta Pruning (Chess)
 
-Solution for **Detyra 3** (Artificial Intelligence 2026/27, [assignment](https://github.com/adrianymeri/Artificial-Intelligence-2026/blob/main/Detyra3.md)). It builds on [Detyra 1](../README.md) (uninformed search) and [Detyra 2](../Detyra2/README.md) (informed search, CSP, SAT, metaheuristics).
+Solution for **Detyra 3** (Artificial Intelligence 2026/27, [assignment](https://github.com/adrianymeri/Artificial-Intelligence-2026/blob/main/Detyra3.md)). It builds on [Detyra 1](../Detyra1/README.md) (uninformed search) and [Detyra 2](../Detyra2/README.md) (informed search, CSP, SAT, metaheuristics).
 
 In Detyra 1 and 2 there was one agent searching for a goal. Here there are **two players with opposite goals**: every move of White is answered by the best move of Black. The search tree is a **game tree**, and the algorithm is **MiniMax**, sped up with **Alpha-Beta Pruning**. Everything is written from scratch in Python (standard library only): the chess rules, the evaluation function, both search algorithms, the benchmark with its charts, and a web UI.
 

@@ -1,6 +1,6 @@
 # Detyra 2 – Informed Search, CSP, SAT and Metaheuristics
 
-Solutions for **Detyra 2** (Artificial Intelligence 2026/27, [assignment](https://github.com/adrianymeri/Artificial-Intelligence-2026/blob/main/Detyra2.md)). This builds on [Detyra 1](../README.md) (in the root of this repository), which used uninformed search (DFS, BFS, IDDFS).
+Solutions for **Detyra 2** (Artificial Intelligence 2026/27, [assignment](https://github.com/adrianymeri/Artificial-Intelligence-2026/blob/main/Detyra2.md)). This builds on [Detyra 1](../Detyra1/README.md), which used uninformed search (DFS, BFS, IDDFS).
 
 Detyra 1 searched the tree *blindly*. Here every problem uses **knowledge about the problem**: a heuristic that estimates the distance to the goal (A*), constraints that remove values before they are tried (CSP), a logical formula handed to a SAT solver, and a metaheuristic that improves solutions to a problem far too big for any complete search. Each task has its own folder with the Python code and a README with the **model**, **representation**, **objective function**, **landscape** and the **algorithm** with results.
 
