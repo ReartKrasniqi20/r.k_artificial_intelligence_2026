@@ -6,6 +6,8 @@ Four problems are solved with **uninformed search**: algorithms that don't know 
 
 > **Detyra 2 – Informed Search, CSP, SAT and Metaheuristics** is in the [`Detyra2/`](Detyra2/README.md) folder. It covers Blocked N-Queens with A* and admissible heuristics, guest seating as a SAT formula with a CDCL solver, Killer Sudoku with constraint programming, and the ESA Torso Decompositions challenge with metaheuristics. It follows the same structure and has its own web UI (`cd Detyra2 && python3 ui/server.py`).
 
+> **Detyra 3 – Game Theory: MiniMax with Alpha-Beta Pruning** is in the [`Detyra3/`](Detyra3/README.md) folder. A chess engine written from scratch (legal moves, evaluation function) analyses the endgame `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8` for White to move and Black to move, and compares MiniMax with Alpha-Beta at depths 1–6 (nodes, time, best move, principal variation). Web UI: `cd Detyra3 && python3 ui/server.py`.
+
 ## The tasks
 
 ### 1. Social Golfers Problem – DFS + backtracking

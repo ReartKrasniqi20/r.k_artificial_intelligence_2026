@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniMax &amp; Alpha-Beta – Chess Endgame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf8; --panel: #ffffff; --soft: #f2f2ef; --hover: #ebebe7;
+    --ink: #1a1a1a; --ink-2: #444441; --muted: #77776f; --line: #e3e3de; --line-2: #c9c9c2;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894;
+    --ok: #1d7a46; --bad: #c43b2f; --warn-bg: #fbf3dc; --warn-ink: #6b5410;
+    --light-sq: #ecdcc0; --dark-sq: #b58a63; --hl: rgba(37,125,224,.35); --sel: rgba(244,114,48,.55); --check: rgba(196,59,47,.7);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121212; --panel: #181818; --soft: #222221; --hover: #2b2b2a;
+      --ink: #ededea; --ink-2: #c8c8c3; --muted: #8f8f88; --line: #2a2a29; --line-2: #3d3d3b;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888;
+      --ok: #5cc98a; --bad: #f08074; --warn-bg: #2e2714; --warn-ink: #e8cf86;
+      --light-sq: #c9b393; --dark-sq: #8a6648;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121212; --panel: #181818; --soft: #222221; --hover: #2b2b2a;
+    --ink: #ededea; --ink-2: #c8c8c3; --muted: #8f8f88; --line: #2a2a29; --line-2: #3d3d3b;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+    --ok: #5cc98a; --bad: #f08074; --warn-bg: #2e2714; --warn-ink: #e8cf86;
+    --light-sq: #c9b393; --dark-sq: #8a6648;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+         font: 15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .bar { display: flex; align-items: stretch; gap: 32px; padding: 0 28px; background: var(--panel); border-bottom: 1px solid var(--line); flex: none; }
+  .brand { display: flex; align-items: baseline; gap: 12px; padding: 16px 0; }
+  .brand b { font-weight: 600; font-size: 16px; }
+  .brand span { color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { border: 0; background: none; cursor: pointer; padding: 0 12px; color: var(--muted); font-weight: 500;
+                 border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button.active { color: var(--ink); border-color: var(--ink); }
+  .theme-btn { margin-left: auto; align-self: center; border: 1px solid var(--line); background: none; border-radius: 6px;
+               width: 34px; height: 34px; cursor: pointer; display: grid; place-items: center; color: var(--muted); }
+  .theme-btn:hover { color: var(--ink); background: var(--soft); }
+  .theme-btn svg { width: 16px; height: 16px; }
+
+  .tab { display: none; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tab.active { display: grid; }
+  .left { background: var(--panel); border-right: 1px solid var(--line); padding: 24px 28px 32px; min-width: 0; }
+  .inner { width: min(100%, max(320px, calc(100vh - 330px))); margin: 0 auto; }
+  .right { padding: 24px 40px 40px; min-width: 0; }
+  @media (max-width: 960px) {
+    .tab.active { grid-template-columns: minmax(0, 1fr); }
+    .left { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 20px; margin-bottom: 20px; }
+  .field { display: grid; gap: 6px; min-width: 0; }
+  .label { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; height: 36px; }
+  .seg button { border: 0; background: var(--panel); cursor: pointer; padding: 0 14px; font-weight: 500; color: var(--ink-2); }
+  .seg button + button { border-left: 1px solid var(--line-2); }
+  .seg button:hover { background: var(--soft); }
+  .seg button.active { background: var(--ink); color: var(--panel); }
+  .seg.multi button.active { background: var(--soft); color: var(--ink); box-shadow: inset 0 -3px 0 var(--c); }
+  .chips { display: flex; height: 36px; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+  .chips button { width: 34px; border: 0; background: var(--panel); cursor: pointer; font-weight: 500; }
+  .chips button + button { border-left: 1px solid var(--line-2); }
+  .chips button:hover { background: var(--soft); }
+  .chips button.slow { color: var(--muted); }
+  .chips button.active { background: var(--ink); color: var(--panel); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; cursor: pointer;
+         border: 1px solid var(--line-2); background: var(--panel); font-weight: 500; }
+  .btn:hover { background: var(--soft); }
+  .btn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .btn.primary:hover { opacity: .88; }
+  .btn:disabled { cursor: progress; opacity: .6; }
+  .btn.link { border: 0; background: none; padding: 0 6px; color: var(--muted); }
+  .btn.link:hover { color: var(--ink); background: none; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+  .spinner { width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .timer { font: 13px "IBM Plex Mono", monospace; color: var(--muted); }
+
+  /* board */
+  .board-wrap { position: relative; width: 100%; aspect-ratio: 1; }
+  .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; height: 100%; border: 2px solid var(--ink); user-select: none; }
+  .board.busy { opacity: .6; transition: opacity .2s; }
+  .sq { position: relative; display: grid; place-items: center; cursor: pointer; }
+  .sq.l { background: var(--light-sq); } .sq.d { background: var(--dark-sq); }
+  .sq.last::before, .sq.sel::before, .sq.check::before { content: ""; position: absolute; inset: 0; }
+  .sq.last::before { background: rgba(255, 214, 79, .45); }
+  .sq.sel::before { background: var(--sel); }
+  .sq.check::before { background: radial-gradient(circle, var(--check) 0%, transparent 70%); }
+  .sq.target::after { content: ""; position: absolute; width: 26%; height: 26%; border-radius: 50%; background: rgba(0,0,0,.25); }
+  .sq.target.cap::after { width: 86%; height: 86%; background: none; border: 4px solid rgba(0,0,0,.25); }
+  .pc { position: relative; z-index: 1; font-size: clamp(26px, 5.4vw, 60px); line-height: 1; pointer-events: none; }
+  .pc.w { color: #ffffff; text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 2px #000, 0 1px 2px rgba(0,0,0,.4); }
+  .pc.b { color: #111111; text-shadow: 0 1px 1px rgba(255,255,255,.25); }
+  .coord { position: absolute; font-size: 11px; font-weight: 600; z-index: 1; pointer-events: none; }
+  .coord.f { right: 3px; bottom: 1px; } .coord.r { left: 3px; top: 1px; }
+  .sq.l .coord { color: var(--dark-sq); } .sq.d .coord { color: var(--light-sq); }
+  .arrows { position: absolute; inset: 2px; pointer-events: none; z-index: 2; }
+
+  .pv-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; min-height: 34px; }
+  .pv-nav .mv { border: 1px solid var(--line-2); background: var(--panel); border-radius: 5px; padding: 3px 8px; cursor: pointer; font: 13px "IBM Plex Mono", monospace; }
+  .pv-nav .mv:hover { background: var(--soft); }
+  .pv-nav .mv.on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .pv-nav .num { color: var(--muted); font: 13px "IBM Plex Mono", monospace; }
+  .fen-row { display: flex; gap: 8px; margin-top: 16px; }
+  .fen-row input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px;
+                   background: var(--panel); font: 12.5px "IBM Plex Mono", monospace; }
+  .hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+  .warn { margin-top: 14px; padding: 10px 12px; border-radius: 6px; background: var(--warn-bg); color: var(--warn-ink); font-size: 13.5px; }
+  .warn[hidden] { display: none; }
+
+  .right h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  .block { margin-bottom: 32px; }
+  .status-line { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+  .status-sub { color: var(--muted); margin: 0; }
+  .placeholder { color: var(--muted); padding: 4px 0 28px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { padding: 8px 12px 8px 0; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 500; color: var(--muted); font-size: 13px; }
+  td.n, th.n { text-align: right; font-family: "IBM Plex Mono", monospace; font-size: 14px; }
+  td.pv { white-space: normal; font: 13px "IBM Plex Mono", monospace; color: var(--ink-2); min-width: 180px; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: var(--soft); } tr.on td { background: var(--soft); }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }
+  .table-scroll { overflow-x: auto; }
+  .bars { display: grid; gap: 14px; }
+  .bar-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 5px; }
+  .bar-top span:last-child { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; white-space: nowrap; }
+  .track { height: 8px; background: var(--soft); border-radius: 2px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--c); border-radius: 0 4px 4px 0; transition: width .6s ease; }
+  .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; max-width: 75ch; }
+  .pos { color: var(--ok); } .neg { color: var(--bad); }
+  .roots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .roots span { font: 12.5px "IBM Plex Mono", monospace; padding: 2px 7px; border-radius: 4px; background: var(--soft); }
+  .roots span.best { background: var(--ink); color: var(--panel); }
+  .about p { margin: 0 0 10px; color: var(--ink-2); max-width: 75ch; }
+  .err { color: var(--bad); }
+
+  /* charts */
+  .chart { width: 100%; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .grid { stroke: var(--line); }
+  .chart .axis { fill: var(--muted); font-size: 11px; }
+  .chart .lbl { fill: var(--ink); font-size: 11px; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; margin: 6px 0 4px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 16px; height: 2px; vertical-align: 4px; margin-right: 6px; background: var(--c); }
+  .tip { position: fixed; z-index: 50; pointer-events: none; padding: 6px 9px; border-radius: 5px; font-size: 12.5px; line-height: 1.4;
+         background: var(--ink); color: var(--panel); opacity: 0; white-space: nowrap; transition: opacity .1s; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>MiniMax &amp; Alpha-Beta</b><span>Detyra 3 · chess endgame</span></div>
+  <nav class="tabs">
+    <button class="active" data-tab="analyze">Analyze</button>
+    <button data-tab="compare">Compare</button>
+  </nav>
+  <button class="theme-btn" id="theme" title="Toggle theme" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<!-- ============================== ANALYZE ============================== -->
+<section class="tab active" id="tab-analyze">
+  <div class="left">
+    <div class="inner">
+      <div class="controls">
+        <div class="field"><span class="label">Side to move</span>
+          <div class="seg" id="side"><button data-v="w">White</button><button data-v="b">Black</button></div></div>
+        <div class="field"><span class="label">Depth (plies)</span>
+          <div class="chips" id="depth"></div></div>
+        <div class="field"><span class="label">Algorithms</span>
+          <div class="seg multi" id="algos">
+            <button data-v="minimax" style="--c: var(--s1)" class="active">MiniMax</button>
+            <button data-v="alphabeta" style="--c: var(--s2)" class="active">Alpha-Beta</button>
+            <button data-v="ordered" style="--c: var(--s3)" class="active">+ ordering</button>
+          </div></div>
+      </div>
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+        <svg class="arrows" id="arrows" viewBox="0 0 800 800"></svg>
+      </div>
+      <div class="pv-nav" id="pvnav"></div>
+      <div class="actions">
+        <button class="btn primary" id="run">Search</button>
+        <button class="btn" id="play" title="Play the best move found">Play best move</button>
+        <button class="btn link" id="undo">Undo</button>
+        <button class="btn link" id="reset">Reset position</button>
+        <span class="timer" id="timer"></span>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="fen-row"><input id="fen" spellcheck="false" aria-label="FEN"><button class="btn" id="loadfen">Load FEN</button></div>
+      <p class="hint">Click a piece and then a square to make a move. Depth 5 MiniMax takes minutes in pure Python.</p>
+    </div>
+  </div>
+  <div class="right">
+    <div class="block">
+      <h2>Result</h2>
+      <div id="summary" class="placeholder">Press <b>Search</b> to analyse the position.</div>
+    </div>
+    <div class="block">
+      <h2>Search statistics</h2>
+      <div class="table-scroll"><table id="restable"><thead><tr><th>Algorithm</th><th>Best move</th><th class="n">Score</th>
+        <th class="n">Nodes</th><th class="n">Time (ms)</th><th class="n">Cut-offs</th><th>Principal variation</th></tr></thead><tbody></tbody></table></div>
+      <div class="bars" id="nodebars" style="margin-top:18px"></div>
+      <p class="note" id="samenote"></p>
+    </div>
+    <div class="block">
+      <h2>Root moves (MiniMax, exact values)</h2>
+      <div class="roots" id="roots"><span class="placeholder" style="background:none;padding:0">Run MiniMax to see the value of every move.</span></div>
+    </div>
+    <div class="block">
+      <h2>Evaluation of the current position</h2>
+      <div class="table-scroll"><table id="evaltable"><thead><tr><th>Term</th><th class="n">White</th><th class="n">Black</th><th class="n">Difference</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Centipawns, + is good for White (MAX). Material P 100 · N 320 · B 330 · R 500 · Q 900. King safety counts only while the opponent still has a queen or rook.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== COMPARE ============================== -->
+<section class="tab" id="tab-compare">
+  <div class="left">
+    <div class="controls">
+      <div class="field"><span class="label">Scenario</span>
+        <div class="seg" id="scen"><button data-v="White to move" class="active">White to move</button><button data-v="Black to move">Black to move</button></div></div>
+      <div class="field"><span class="label">Metric</span>
+        <div class="seg" id="metric"><button data-v="nodes" class="active">Nodes</button><button data-v="time_ms">Time</button></div></div>
+    </div>
+    <div class="legend">
+      <span style="--c: var(--s1)"><i></i>MiniMax</span><span style="--c: var(--s2)"><i></i>Alpha-Beta</span><span style="--c: var(--s3)"><i></i>Alpha-Beta + ordering</span>
+    </div>
+    <div class="chart" id="chart"></div>
+    <p class="note" id="chartnote"></p>
+    <div class="actions">
+      <button class="btn primary" id="live">Run live (depth 1–4)</button>
+      <span class="timer" id="livetimer"></span>
+    </div>
+    <p class="hint">The chart starts with <span class="mono">results/benchmark.json</span> (made by <span class="mono">python3 benchmark.py</span>). "Run live" re-runs all three algorithms here.</p>
+  </div>
+  <div class="right">
+    <div class="block">
+      <h2>Comparison table</h2>
+      <div class="table-scroll"><table id="cmptable"><thead><tr><th class="n">Depth</th><th>Algorithm</th><th class="n">Nodes</th><th class="n">Time (ms)</th>
+        <th>Best move</th><th class="n">Score</th><th>PV</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="block">
+      <h2>Alpha-Beta improvement</h2>
+      <div class="table-scroll"><table id="imptable"><thead><tr><th class="n">Depth</th><th class="n">MiniMax</th><th class="n">Alpha-Beta</th><th class="n">saved</th>
+        <th class="n">+ ordering</th><th class="n">saved</th><th>Same result</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Alpha-Beta never changes the value: it only skips branches that cannot affect the decision. With the same move order it also returns the same best move.</p>
+    </div>
+  </div>
+</section>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const LABEL = { minimax: "MiniMax", alphabeta: "Alpha-Beta", ordered: "Alpha-Beta + ordering" };
+const COLOR = { minimax: "var(--s1)", alphabeta: "var(--s2)", ordered: "var(--s3)" };
+const FILES = "abcdefgh";
+const fmt = n => n.toLocaleString("en-US");
+const fmtMs = x => x < 100 ? x.toFixed(1) : fmt(Math.round(x));
+
+let START = "", MAXD = {};
+let pos = null;            // current position from the server
+let history = [];          // FENs before each move (for undo)
+let selected = null;       // selected square name
+let lastMove = null;       // {from, to}
+let results = {};          // key -> search result for the current position
+let shownKey = null, pvIndex = -1;
+let depth = 3;
+
+// ------------------------------------------------------------------ API
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
+// ------------------------------------------------------------------ theme / tabs
+$("#theme").onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  drawChart();
+};
+$$(".tabs button").forEach(b => b.onclick = () => {
+  $$(".tabs button").forEach(x => x.classList.toggle("active", x === b));
+  $$(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
+  if (b.dataset.tab === "compare") drawChart();
+});
+
+// ------------------------------------------------------------------ board
+function sqName(i) { return FILES[i % 8] + (8 - Math.floor(i / 8)); }
+function sqIndex(name) { return (8 - +name[1]) * 8 + FILES.indexOf(name[0]); }
+
+function renderBoard(squares, opts = {}) {
+  const el = $("#board");
+  const targets = new Map();
+  if (opts.interactive && selected) {
+    for (const m of pos.legal) if (m.uci.slice(0, 2) === selected) targets.set(m.uci.slice(2, 4), true);
+  }
+  const kingInCheck = opts.interactive && pos.in_check ? squares.indexOf(pos.turn === "white" ? "K" : "k") : -1;
+  el.innerHTML = "";
+  squares.forEach((p, i) => {
+    const f = i % 8, r = Math.floor(i / 8);
+    const d = document.createElement("div");
+    const name = sqName(i);
+    d.className = "sq " + ((f + r) % 2 ? "d" : "l");
+    if (opts.last && (opts.last.from === name || opts.last.to === name)) d.classList.add("last");
+    if (opts.interactive && selected === name) d.classList.add("sel");
+    if (i === kingInCheck) d.classList.add("check");
+    if (targets.has(name)) d.classList.add("target", ...(p ? ["cap"] : []));
+    if (p) d.innerHTML = `<span class="pc ${p === p.toUpperCase() ? "w" : "b"}">${GLYPH[p.toLowerCase()]}&#xFE0E;</span>`;
+    if (r === 7) d.innerHTML += `<span class="coord f">${FILES[f]}</span>`;
+    if (f === 0) d.innerHTML += `<span class="coord r">${8 - r}</span>`;
+    d.dataset.sq = name;
+    el.appendChild(d);
+  });
+  drawArrows(opts.arrows || []);
+}
+
+function drawArrows(list) {
+  const svg = $("#arrows");
+  svg.innerHTML = list.map(a => {
+    const c = i => ({ x: (i % 8) * 100 + 50, y: Math.floor(i / 8) * 100 + 50 });
+    const p1 = c(sqIndex(a.from)), p2 = c(sqIndex(a.to));
+    const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const ex = p2.x - ux * 30, ey = p2.y - uy * 30;
+    const hx = p2.x - ux * 8, hy = p2.y - uy * 8;
+    const px = -uy * 22, py = ux * 22;
+    return `<g opacity=".8"><line x1="${p1.x}" y1="${p1.y}" x2="${ex}" y2="${ey}" stroke="${a.color}" stroke-width="16" stroke-linecap="round"/>
+      <polygon points="${hx},${hy} ${ex + px},${ey + py} ${ex - px},${ey - py}" fill="${a.color}"/></g>`;
+  }).join("");
+}
+
+function showCurrent() {
+  pvIndex = -1;
+  const arrows = [];
+  const best = shownKey && results[shownKey] && results[shownKey].best_uci;
+  if (best) arrows.push({ from: best.slice(0, 2), to: best.slice(2, 4), color: "#257de0" });
+  renderBoard(pos.squares, { interactive: true, last: lastMove, arrows });
+  renderPvNav();
+}
+
+$("#board").addEventListener("click", async e => {
+  const sqEl = e.target.closest(".sq");
+  if (!sqEl || !pos || busy) return;
+  if (pvIndex >= 0) { showCurrent(); return; }
+  const name = sqEl.dataset.sq;
+  if (selected) {
+    const move = pos.legal.find(m => m.uci.slice(0, 2) === selected && m.uci.slice(2, 4) === name);
+    if (move) {
+      let uci = move.uci;
+      if (uci.length === 5) uci = uci.slice(0, 4) + "q";
+      selected = null;
+      return makeMove(uci);
+    }
+  }
+  const p = pos.squares[sqIndex(name)];
+  const mine = p && ((p === p.toUpperCase()) === (pos.turn === "white"));
+  selected = mine && selected !== name ? name : null;
+  showCurrent();
+});
+
+async function makeMove(uci) {
+  try {
+    history.push(pos.fen);
+    const next = await api("/api/move", { fen: pos.fen, uci });
+    lastMove = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
+    setPosition(next);
+  } catch (err) { history.pop(); warn(err.message); }
+}
+
+function setPosition(p) {
+  pos = p; results = {}; shownKey = null; selected = null;
+  $("#fen").value = p.fen;
+  $$("#side button").forEach(b => b.classList.toggle("active", b.dataset.v === p.turn[0]));
+  showCurrent();
+  renderEval();
+  renderResults();
+  if (p.outcome) {
+    $("#summary").className = "";
+    $("#summary").innerHTML = `<p class="status-line">${p.outcome === "checkmate" ? "Checkmate – " + (p.turn === "white" ? "Black" : "White") + " wins" : "Stalemate – draw"}</p>`;
+  } else {
+    $("#summary").className = "placeholder";
+    $("#summary").innerHTML = `${p.turn === "white" ? "White" : "Black"} to move. Press <b>Search</b> to analyse the position.`;
+  }
+  warn("");
+}
+
+async function loadFen(fen) {
+  try { setPosition(await api("/api/position", { fen })); }
+  catch (err) { warn(err.message); }
+}
+
+// ------------------------------------------------------------------ controls
+function renderDepth() {
+  const el = $("#depth");
+  el.innerHTML = "";
+  for (let d = 1; d <= 6; d++) {
+    const b = document.createElement("button");
+    b.textContent = d;
+    b.className = (d === depth ? "active " : "") + (d >= 5 ? "slow" : "");
+    b.title = d >= 5 ? "MiniMax is slow from depth 5 (it is skipped at depth 6)" : "";
+    b.onclick = () => { depth = d; renderDepth(); };
+    el.appendChild(b);
+  }
+}
+$$("#algos button").forEach(b => b.onclick = () => b.classList.toggle("active"));
+$$("#side button").forEach(b => b.onclick = () => {
+  if (!pos) return;
+  const parts = pos.fen.split(" ");
+  if (parts[1] === b.dataset.v) return;
+  parts[1] = b.dataset.v; parts[3] = "-";
+  history.push(pos.fen); lastMove = null;
+  loadFen(parts.join(" "));
+});
+$("#reset").onclick = () => { history = []; lastMove = null; loadFen(START); };
+$("#undo").onclick = () => { if (history.length) { lastMove = null; loadFen(history.pop()); } };
+$("#loadfen").onclick = () => { history.push(pos.fen); lastMove = null; loadFen($("#fen").value.trim()); };
+$("#fen").addEventListener("keydown", e => { if (e.key === "Enter") $("#loadfen").click(); });
+$("#play").onclick = () => {
+  const r = results[shownKey] || Object.values(results)[0];
+  if (r && r.best_uci) makeMove(r.best_uci); else warn("Run a search first.");
+};
+
+function warn(msg) { const w = $("#warn"); w.hidden = !msg; w.textContent = msg; }
+
+let busy = false;
+function startTimer(el) {
+  const t0 = performance.now();
+  const id = setInterval(() => el.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s", 100);
+  return () => { clearInterval(id); };
+}
+
+$("#run").onclick = async () => {
+  if (busy || !pos || pos.outcome) return;
+  const keys = $$("#algos button.active").map(b => b.dataset.v).filter(k => depth <= MAXD[k]);
+  if (!keys.length) return warn("Pick an algorithm (MiniMax goes up to depth " + MAXD.minimax + ").");
+  busy = true; warn("");
+  const btn = $("#run"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Searching';
+  $("#board").classList.add("busy");
+  const stop = startTimer($("#timer"));
+  results = {};
+  const fen = pos.fen;
+  try {
+    for (const k of keys) {
+      const r = await api("/api/search", { fen, depth, algo: k });
+      if (r.error) { warn(LABEL[k] + ": " + r.error); continue; }
+      results[k] = r;
+      if (!shownKey || !results[shownKey]) shownKey = k;
+      renderResults(); showCurrent();
+    }
+  } catch (err) { warn(err.message); }
+  stop(); busy = false;
+  btn.disabled = false; btn.textContent = "Search";
+  $("#board").classList.remove("busy");
+  renderResults(); showCurrent();
+};
+
+// ------------------------------------------------------------------ results
+function scoreCls(s) { return s > 0 ? "pos" : s < 0 ? "neg" : ""; }
+
+function renderResults() {
+  const keys = Object.keys(results);
+  const tb = $("#restable tbody");
+  tb.innerHTML = keys.map(k => {
+    const r = results[k];
+    return `<tr class="click ${k === shownKey ? "on" : ""}" data-k="${k}"><td><span class="swatch" style="background:${COLOR[k]}"></span>${LABEL[k]}</td>
+      <td class="mono">${r.best_move}</td><td class="n">${r.score_text}</td><td class="n">${fmt(r.nodes)}</td>
+      <td class="n">${fmtMs(r.time_ms)}</td><td class="n">${k === "minimax" ? "–" : fmt(r.cutoffs)}</td><td class="pv">${r.pv_text}</td></tr>`;
+  }).join("");
+  $$("#restable tr.click").forEach(tr => tr.onclick = () => { shownKey = tr.dataset.k; renderResults(); showCurrent(); });
+
+  const max = Math.max(1, ...keys.map(k => results[k].nodes));
+  $("#nodebars").innerHTML = keys.map(k => `<div><div class="bar-top"><span>${LABEL[k]}</span><span>${fmt(results[k].nodes)} nodes</span></div>
+    <div class="track"><div class="fill" style="--c:${COLOR[k]}" data-w="${results[k].nodes / max * 100}"></div></div></div>`).join("");
+  requestAnimationFrame(() => $$("#nodebars .fill").forEach(f => f.style.width = Math.max(.5, +f.dataset.w) + "%"));
+
+  const mm = results.minimax;
+  const notes = [];
+  for (const k of ["alphabeta", "ordered"]) {
+    if (mm && results[k]) {
+      const r = results[k];
+      const same = r.score === mm.score;
+      notes.push(`${LABEL[k]}: ${same ? "same value" : "DIFFERENT value"}${k === "alphabeta" ? (r.best_move === mm.best_move ? " and best move" : ", other move") : ""}, ` +
+        `${((1 - r.nodes / mm.nodes) * 100).toFixed(1)}% fewer nodes, ${(mm.time_ms / r.time_ms).toFixed(1)}× faster.`);
+    }
+  }
+  $("#samenote").textContent = notes.join(" ");
+
+  const roots = $("#roots");
+  if (mm) {
+    const sorted = [...mm.root_scores].sort((a, b) => (pos.turn === "white" ? b.score - a.score : a.score - b.score));
+    roots.innerHTML = sorted.map(s => `<span class="${s.move === mm.best_move ? "best" : ""}">${s.move} ${(s.score / 100).toFixed(2)}</span>`).join("");
+  } else {
+    roots.innerHTML = '<span class="placeholder" style="background:none;padding:0">Run MiniMax to see the value of every move.</span>';
+  }
+
+  const r = results[shownKey];
+  if (r) {
+    const side = pos.turn === "white" ? "White" : "Black";
+    $("#summary").className = "";
+    $("#summary").innerHTML = `<p class="status-line">${side} plays <span class="mono">${r.best_move}</span> · <span class="${scoreCls(r.score)}">${r.score_text}</span></p>
+      <p class="status-sub">${LABEL[shownKey]}, depth ${r.depth}: ${fmt(r.nodes)} nodes in ${fmtMs(r.time_ms)} ms. PV: <span class="mono">${r.pv_text}</span></p>`;
+  }
+}
+
+function renderPvNav() {
+  const r = results[shownKey];
+  const el = $("#pvnav");
+  if (!r) { el.innerHTML = ""; return; }
+  const parts = r.pv_text.split(" ");
+  let html = `<button class="mv ${pvIndex < 0 ? "on" : ""}" data-i="-1">start</button>`;
+  let mi = 0;
+  for (const p of parts) {
+    if (/^\d+\.+$/.test(p)) html += `<span class="num">${p}</span>`;
+    else { html += `<button class="mv ${pvIndex === mi ? "on" : ""}" data-i="${mi}">${p}</button>`; mi++; }
+  }
+  el.innerHTML = html;
+  $$(".mv", el).forEach(b => b.onclick = () => showPv(+b.dataset.i));
+}
+
+function showPv(i) {
+  const r = results[shownKey];
+  if (i < 0) return showCurrent();
+  pvIndex = i;
+  const st = r.pv_steps[i];
+  const next = r.pv_steps[i + 1];
+  const arrows = next ? [{ from: next.from, to: next.to, color: "#257de0" }] : [];
+  renderBoard(st.squares, { last: { from: st.from, to: st.to }, arrows });
+  renderPvNav();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || !results[shownKey]) return;
+  const n = results[shownKey].pv_steps.length;
+  if (e.key === "ArrowRight" && pvIndex < n - 1) showPv(pvIndex + 1);
+  if (e.key === "ArrowLeft" && pvIndex >= 0) showPv(pvIndex - 1);
+});
+
+function renderEval() {
+  const ev = pos.eval, names = { material: "Material", pst: "Piece position (PST)", safety: "King safety", mobility: "Mobility", pawns: "Pawn structure + bishop pair", tempo: "Tempo (side to move)" };
+  $("#evaltable tbody").innerHTML = Object.entries(ev.terms).map(([k, t]) =>
+    `<tr><td>${names[k] || k}</td><td class="n">${t.white}</td><td class="n">${t.black}</td><td class="n ${scoreCls(t.diff)}">${t.diff > 0 ? "+" : ""}${t.diff}</td></tr>`).join("") +
+    `<tr><td><b>Total</b> <span class="note" style="margin-left:6px">phase ${ev.phase}/24</span></td><td></td><td></td><td class="n ${scoreCls(ev.total)}"><b>${ev.total > 0 ? "+" : ""}${ev.total}</b></td></tr>`;
+}
+
+// ------------------------------------------------------------------ compare tab
+let bench = [], scen = "White to move", metric = "nodes";
+$$("#scen button").forEach(b => b.onclick = () => { scen = b.dataset.v; $$("#scen button").forEach(x => x.classList.toggle("active", x === b)); drawChart(); });
+$$("#metric button").forEach(b => b.onclick = () => { metric = b.dataset.v; $$("#metric button").forEach(x => x.classList.toggle("active", x === b)); drawChart(); });
+
+function drawChart() {
+  const runs = bench.filter(r => r.scenario === scen);
+  const el = $("#chart");
+  if (!runs.length) { el.innerHTML = '<p class="placeholder">No results yet. Run <span class="mono">python3 benchmark.py</span> or press "Run live".</p>'; renderCmp(runs); return; }
+  const W = 560, H = 340, L = 64, R = 90, T = 16, B = 40;
+  const vals = runs.map(r => r[metric]).filter(v => v > 0);
+  const lo = Math.pow(10, Math.floor(Math.log10(Math.min(...vals)))), hi = Math.pow(10, Math.ceil(Math.log10(Math.max(...vals))));
+  const depths = [...new Set(runs.map(r => r.depth))].sort((a, b) => a - b);
+  const x = d => L + (d - depths[0]) / Math.max(1, depths[depths.length - 1] - depths[0]) * (W - L - R);
+  const y = v => T + (H - T - B) * (1 - (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)));
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let e = Math.log10(lo); e <= Math.log10(hi) + 1e-9; e++) {
+    const v = Math.pow(10, e);
+    s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`;
+    s += `<text class="axis" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v >= 1 ? fmt(v) : v}</text>`;
+  }
+  depths.forEach(d => s += `<text class="axis" x="${x(d)}" y="${H - B + 18}" text-anchor="middle">${d}</text>`);
+  s += `<text class="axis" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">search depth (plies) · log scale</text>`;
+  s += `<text class="axis" transform="translate(14,${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${metric === "nodes" ? "nodes explored" : "time (ms)"}</text>`;
+  const ends = [];
+  for (const k of ["minimax", "alphabeta", "ordered"]) {
+    const pts = runs.filter(r => r.key === k).sort((a, b) => a.depth - b.depth);
+    if (!pts.length) continue;
+    s += `<path d="${pts.map((p, i) => (i ? "L" : "M") + x(p.depth) + "," + y(p[metric])).join(" ")}" fill="none" stroke="${COLOR[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+    pts.forEach(p => s += `<circle cx="${x(p.depth)}" cy="${y(p[metric])}" r="4" fill="${COLOR[k]}" stroke="var(--panel)" stroke-width="2"/>
+      <circle class="hit" cx="${x(p.depth)}" cy="${y(p[metric])}" r="12" fill="transparent" data-k="${k}" data-d="${p.depth}"/>`);
+    const last = pts[pts.length - 1];
+    ends.push([y(last[metric]), x(last.depth), last[metric]]);
+  }
+  ends.sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < ends.length; i++) if (ends[i][0] - ends[i - 1][0] < 14) ends[i][0] = ends[i - 1][0] + 14;
+  ends.forEach(([yy, xx, v]) => s += `<text class="lbl" x="${xx + 9}" y="${yy + 4}">${metric === "nodes" ? fmt(v) : fmtMs(v) + " ms"}</text>`);
+  s += "</svg>";
+  el.innerHTML = s;
+  const tip = $("#tip");
+  $$(".hit", el).forEach(c => {
+    c.onmousemove = e => {
+      const r = runs.find(q => q.key === c.dataset.k && q.depth === +c.dataset.d);
+      tip.innerHTML = `<b>${LABEL[r.key]}</b> · depth ${r.depth}<br>${fmt(r.nodes)} nodes · ${fmtMs(r.time_ms)} ms<br>best ${r.best_move} · ${r.score_text}`;
+      tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY + 12 + "px"; tip.style.opacity = 1;
+    };
+    c.onmouseleave = () => tip.style.opacity = 0;
+  });
+  const mm = runs.filter(r => r.key === "minimax"), od = runs.filter(r => r.key === "ordered");
+  if (mm.length && od.length) {
+    const d = Math.max(...mm.map(r => r.depth));
+    const a = mm.find(r => r.depth === d), b = runs.find(r => r.key === "alphabeta" && r.depth === d), c = od.find(r => r.depth === d);
+    $("#chartnote").textContent = `At depth ${d}: MiniMax ${fmt(a.nodes)} nodes, Alpha-Beta ${fmt(b.nodes)} (${(a.nodes / b.nodes).toFixed(0)}× fewer), with ordering ${fmt(c.nodes)} (${(a.nodes / c.nodes).toFixed(0)}× fewer).`;
+  }
+  renderCmp(runs);
+}
+
+function renderCmp(runs) {
+  const order = { minimax: 0, alphabeta: 1, ordered: 2 };
+  const rows = [...runs].sort((a, b) => a.depth - b.depth || order[a.key] - order[b.key]);
+  $("#cmptable tbody").innerHTML = rows.map(r => `<tr><td class="n">${r.depth}</td><td><span class="swatch" style="background:${COLOR[r.key]}"></span>${LABEL[r.key]}</td>
+    <td class="n">${fmt(r.nodes)}</td><td class="n">${fmtMs(r.time_ms)}</td><td class="mono">${r.best_move}</td><td class="n">${r.score_text}</td><td class="pv">${r.pv_text}</td></tr>`).join("");
+  const by = {};
+  runs.forEach(r => by[r.depth + r.key] = r);
+  const depths = [...new Set(runs.map(r => r.depth))].sort((a, b) => a - b).filter(d => by[d + "minimax"]);
+  $("#imptable tbody").innerHTML = depths.map(d => {
+    const m = by[d + "minimax"], a = by[d + "alphabeta"], o = by[d + "ordered"];
+    if (!a || !o) return "";
+    const same = a.score === m.score && a.best_move === m.best_move && o.score === m.score;
+    return `<tr><td class="n">${d}</td><td class="n">${fmt(m.nodes)}</td><td class="n">${fmt(a.nodes)}</td><td class="n">${((1 - a.nodes / m.nodes) * 100).toFixed(1)}%</td>
+      <td class="n">${fmt(o.nodes)}</td><td class="n">${((1 - o.nodes / m.nodes) * 100).toFixed(1)}%</td><td class="${same ? "pos" : "neg"}">${same ? "yes" : "no"}</td></tr>`;
+  }).join("");
+}
+
+$("#live").onclick = async () => {
+  const btn = $("#live");
+  if (btn.disabled) return;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Running';
+  const stop = startTimer($("#livetimer"));
+  const fen = START.split(" "); fen[1] = scen.startsWith("White") ? "w" : "b";
+  bench = bench.filter(r => r.scenario !== scen);
+  try {
+    for (let d = 1; d <= 4; d++) for (const k of ["minimax", "alphabeta", "ordered"]) {
+      const r = await api("/api/search", { fen: fen.join(" "), depth: d, algo: k });
+      r.scenario = scen; bench.push(r); drawChart();
+    }
+  } catch (err) { $("#chartnote").textContent = err.message; }
+  stop(); btn.disabled = false; btn.textContent = "Run live (depth 1–4)";
+};
+
+// ------------------------------------------------------------------ init
+(async () => {
+  const s = await api("/api/start");
+  START = s.fen; MAXD = s.max_depth;
+  renderDepth();
+  await loadFen(START);
+  try { bench = (await api("/api/benchmark")).runs || []; } catch { bench = []; }
+})();
+</script>
+</body>
+</html>
